@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRAP Campania 2020–2023 — Dashboard Interattiva</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   CSS VARIABLES — Light theme AGID-compliant
+   Contrasto minimo 4.5:1 su tutti i testi
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:          #FFFFFF;
+  --bg-alt:      #F4F6F9;
+  --bg-card:     #FFFFFF;
+  --border:      #D0D7E2;
+  --border-dark: #8A97B0;
+
+  --text-primary:   #0E1E35;   /* contrasto 15:1 su bianco */
+  --text-secondary: #374151;   /* contrasto 9:1 */
+  --text-muted:     #4B5E78;   /* contrasto 6:1 */
+
+  --blue:        #003B8E;      /* istituzionale */
+  --blue-mid:    #1755A8;
+  --blue-light:  #E8EFF9;
+  --gold:        #9A6B00;      /* contrasto 5.2:1 su bianco */
+  --gold-bg:     #FEF3CD;
+  --green:       #145C36;      /* contrasto 8:1 */
+  --green-mid:   #1D7A49;
+  --green-bg:    #E6F4ED;
+  --amber:       #8B4000;      /* contrasto 7:1 */
+  --amber-bg:    #FFF0E3;
+  --red:         #9B1C1C;      /* contrasto 8:1 */
+  --red-bg:      #FEF0F0;
+  --gray-bg:     #F0F2F5;
+
+  /* Chart colors — chart.js */
+  --c-blue:   rgba(0, 59, 142, 0.85);
+  --c-gold:   rgba(202, 148, 0, 0.85);
+  --c-green:  rgba(20, 92, 54, 0.8);
+  --c-red:    rgba(155, 28, 28, 0.8);
+  --c-amber:  rgba(185, 92, 11, 0.8);
+  --c-gray:   rgba(75, 94, 120, 0.5);
+
+  --radius:    8px;
+  --radius-lg: 12px;
+  --shadow:    0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.07);
+}
+
+/* ═══════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  background: var(--bg-alt);
+  color: var(--text-primary);
+}
+
+/* Skip link accessibilità */
+.skip-link {
+  position: absolute; top: -50px; left: 0; z-index: 9999;
+  background: var(--blue); color: #fff; padding: 10px 20px;
+  font-size: 1rem; font-weight: 600; border-radius: 0 0 8px 0;
+  text-decoration: none; transition: top 0.2s;
+}
+.skip-link:focus { top: 0; }
+
+/* Focus visible per tastiera */
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════ */
+header {
+  background: var(--blue);
+  color: #fff;
+  padding: 0;
+}
+.header-top {
+  background: #00285F;
+  padding: 8px 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: rgba(255,255,255,0.8);
+}
+.header-logo {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.header-body {
+  padding: 28px 40px 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: end;
+}
+header h1 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.header-subtitle {
+  font-size: 1.0625rem;
+  color: rgba(255,255,255,0.8);
+}
+.header-badge {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════════ */
+nav[role="navigation"] {
+  background: #fff;
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.nav-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+nav a {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 14px 16px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  display: block;
+}
+nav a:hover { color: var(--blue); }
+nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════ */
+.container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+section {
+  padding: 56px 0;
+}
+section:nth-child(even) { background: var(--bg-alt); }
+section:nth-child(odd)  { background: var(--bg); }
+
+.section-header {
+  margin-bottom: 32px;
+}
+.section-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue-mid);
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.section-desc {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 750px;
+  line-height: 1.65;
+}
+
+/* ═══════════════════════════════════════════════════
+   GRID HELPERS
+═══════════════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.grid-32 { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+
+/* ═══════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.card-subtitle {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+/* KPI Cards */
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  border-top: 4px solid var(--blue);
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+}
+.kpi-card.gold  { border-top-color: var(--gold); }
+.kpi-card.green { border-top-color: var(--green-mid); }
+.kpi-card.red   { border-top-color: var(--red); }
+.kpi-card.amber { border-top-color: #B95700; }
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.kpi-value {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-unit { font-size: 1.25rem; font-weight: 400; color: var(--text-muted); }
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-top: 4px;
+}
+.delta-up   { background: var(--green-bg);  color: var(--green); }
+.delta-warn { background: var(--gold-bg);   color: var(--gold);  }
+.delta-down { background: var(--red-bg);    color: var(--red);   }
+.kpi-note   { font-size: 0.8125rem; color: var(--text-muted); margin-top: 8px; }
+
+/* Chart wrap */
+.chart-wrap { position: relative; }
+.chart-h240 { height: 240px; }
+.chart-h300 { height: 300px; }
+.chart-h360 { height: 360px; }
+
+/* ═══════════════════════════════════════════════════
+   ALERT BOXES
+═══════════════════════════════════════════════════ */
+.alert {
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  border-left: 5px solid;
+  margin: 20px 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.alert-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.alert.warn  { background: var(--amber-bg); border-color: #B95700; color: var(--amber); }
+.alert.warn  .alert-body { color: var(--text-secondary); }
+.alert.info  { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+.alert.info  .alert-body { color: var(--text-secondary); }
+.alert.ok    { background: var(--green-bg); border-color: var(--green-mid); color: var(--green); }
+.alert.ok    .alert-body { color: var(--text-secondary); }
+.alert.danger{ background: var(--red-bg);  border-color: var(--red);  color: var(--red); }
+.alert.danger .alert-body { color: var(--text-secondary); }
+
+/* ═══════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.data-table th {
+  background: var(--bg-alt);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+.data-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+.data-table tbody tr:hover td { background: var(--blue-light); }
+.data-table .row-hl td {
+  background: #EBF1FB;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.data-table .row-hl td:first-child { border-left: 4px solid var(--blue); }
+
+/* ═══════════════════════════════════════════════════
+   ████  SIMULATORI  ████
+═══════════════════════════════════════════════════ */
+
+/* Simulatore container */
+.sim-section {
+  background: var(--blue);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  margin-bottom: 0;
+  box-shadow: var(--shadow-md);
+}
+.sim-section h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.sim-section .sim-desc {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 28px;
+  max-width: 700px;
+}
+
+/* Slider */
+.sim-control {
+  margin-bottom: 28px;
+}
+.sim-control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.sim-control .ctrl-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #FFD147;
+  font-variant-numeric: tabular-nums;
+  min-width: 80px;
+  text-align: right;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.2);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #FFD147;
+  border: 3px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type="range"]::-moz-range-thumb {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #FFD147;
+  border: 3px solid #fff;
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 3px solid #FFD147;
+  outline-offset: 4px;
+}
+
+/* Result box inside simulator */
+.sim-result {
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 24px;
+}
+.sim-result-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 6px;
+}
+.sim-result-value {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 700;
+  color: #FFD147;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.sim-result-delta {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.sim-result-note {
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.65);
+  margin-top: 8px;
+  font-style: italic;
+}
+
+/* Comparison bar */
+.compare-bar {
+  margin-top: 20px;
+}
+.compare-bar-label {
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 6px;
+}
+.compare-bar-track {
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  height: 28px;
+  overflow: hidden;
+  position: relative;
+}
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(to right, #FFD147, #FFA500);
+  transition: width 0.4s ease;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+.compare-bar-fill span {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #000;
+  white-space: nowrap;
+}
+.compare-bar-max {
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8125rem;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Light sim variant */
+.sim-light {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow);
+}
+.sim-light h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.sim-light .sim-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+.sim-light label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.sim-light .ctrl-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+.sim-light input[type="range"] {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.sim-light input[type="range"]::-webkit-slider-thumb {
+  background: var(--blue);
+  border-color: var(--blue-light);
+}
+
+/* Number input for classifier */
+.num-input-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.num-field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.num-field .field-hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.num-field input[type="number"] {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  background: var(--bg);
+  transition: border-color 0.2s;
+  font-variant-numeric: tabular-nums;
+}
+.num-field input[type="number"]:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+/* Scenario badge */
+.scenario-badge {
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-top: 20px;
+  display: none;
+}
+.scenario-badge.visible { display: block; }
+.sc-a { background: var(--green-bg);  border: 2px solid var(--green-mid); }
+.sc-b { background: var(--blue-light);border: 2px solid var(--blue); }
+.sc-c { background: var(--amber-bg);  border: 2px solid #B95700; }
+.sc-d { background: var(--red-bg);    border: 2px solid var(--red); }
+
+.sc-icon { font-size: 2.5rem; margin-bottom: 8px; display: block; }
+.sc-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.sc-a .sc-name { color: var(--green); }
+.sc-b .sc-name { color: var(--blue); }
+.sc-c .sc-name { color: var(--amber); }
+.sc-d .sc-name { color: var(--red); }
+
+.sc-driver {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  font-style: italic;
+}
+.sc-actions {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.sc-actions strong { color: var(--text-primary); }
+
+/* Semaforo (Early Warning) */
+.ew-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ew-row:last-child { border-bottom: none; }
+.ew-name {
+  flex: 0 0 220px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.ew-def {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  display: block;
+}
+.ew-input-wrap {
+  flex: 0 0 140px;
+}
+.ew-input-wrap input {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  background: var(--bg);
+  transition: border-color 0.2s;
+  font-variant-numeric: tabular-nums;
+}
+.ew-input-wrap input:focus { border-color: var(--blue); outline: none; }
+.ew-light {
+  flex: 0 0 160px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.traffic-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.15);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.light-ok    .traffic-dot { background: #16A34A; }
+.light-warn  .traffic-dot { background: #D97706; }
+.light-alarm .traffic-dot { background: #DC2626; }
+.light-na    .traffic-dot { background: #9CA3AF; }
+.light-ok    { color: var(--green); }
+.light-warn  { color: var(--amber); }
+.light-alarm { color: var(--red); }
+.light-na    { color: var(--text-muted); }
+.ew-thresholds {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.thr { padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.75rem; }
+.thr-ok   { background: var(--green-bg); color: var(--green); }
+.thr-warn { background: var(--gold-bg);  color: var(--gold); }
+.thr-alr  { background: var(--red-bg);   color: var(--red);  }
+
+/* PDR radio buttons */
+.pdr-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.pdr-option {
+  position: relative;
+}
+.pdr-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 100%; height: 100%;
+  cursor: pointer;
+  z-index: 2;
+  margin: 0;
+}
+.pdr-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+  text-align: center;
+}
+.pdr-option input:checked + .pdr-card {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  box-shadow: 0 0 0 3px rgba(0,59,142,0.15);
+}
+.pdr-option input:focus-visible + .pdr-card {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.pdr-card .pdr-hy { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 8px; }
+.pdr-card .pdr-al { font-size: 2rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pdr-card .pdr-desc { font-size: 0.8125rem; color: var(--text-muted); margin-top: 6px; }
+.pdr-option.i input:checked + .pdr-card .pdr-al { color: var(--text-muted); }
+.pdr-option.ii input:checked + .pdr-card .pdr-al { color: var(--amber); }
+.pdr-option.iii input:checked + .pdr-card .pdr-al { color: var(--green); }
+
+/* ═══════════════════════════════════════════════════
+   TIMELINE
+═══════════════════════════════════════════════════ */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 6px; top: 8px; bottom: 8px;
+  width: 3px; background: var(--border);
+  border-radius: 2px;
+}
+.tl-item { position: relative; padding-bottom: 28px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position: absolute;
+  left: -28px; top: 4px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 0 0 2px var(--border);
+}
+.tl-date { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-text { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; }
+.tl-text strong { color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════
+   SCENARIO CARDS (reference)
+═══════════════════════════════════════════════════ */
+.scenario-ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.scenario-ref {
+  border-radius: var(--radius);
+  padding: 22px;
+  border-left: 5px solid;
+}
+.sref-a { background: var(--green-bg);  border-color: var(--green-mid); }
+.sref-b { background: var(--blue-light);border-color: var(--blue-mid);  }
+.sref-c { background: var(--amber-bg);  border-color: #C05E0A; }
+.sref-d { background: var(--red-bg);    border-color: var(--red); }
+.sref-letter {
+  font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;
+}
+.sref-a .sref-letter { color: var(--green); }
+.sref-b .sref-letter { color: var(--blue); }
+.sref-c .sref-letter { color: var(--amber); }
+.sref-d .sref-letter { color: var(--red); }
+.sref-name { font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.sref-signals { font-size: 0.875rem; color: var(--text-secondary); list-style: none; }
+.sref-signals li::before { content: '→ '; color: var(--text-muted); }
+.sref-signals li { padding: 1px 0; }
+
+/* ═══════════════════════════════════════════════════
+   SENSITIVITY HEATMAP (light)
+═══════════════════════════════════════════════════ */
+.hm-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.hm-table th {
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  border-bottom: 2px solid var(--border);
+  background: var(--bg-alt);
+}
+.hm-table .hm-row-label {
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  background: var(--bg-alt);
+  text-align: right;
+  border-right: 2px solid var(--border);
+}
+.hm-cell {
+  padding: 10px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border: 1px solid rgba(255,255,255,0.5);
+  transition: transform 0.15s;
+  cursor: default;
+}
+.hm-cell:hover { transform: scale(1.05); z-index: 2; position: relative; box-shadow: 0 0 0 2px var(--blue); }
+.hm-observed {
+  outline: 3px solid var(--gold) !important;
+  outline-offset: -3px;
+  z-index: 5;
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+footer {
+  background: #0E1E35;
+  color: rgba(255,255,255,0.7);
+  padding: 40px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.footer-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+footer a { color: rgba(255,255,255,0.6); }
+footer a:hover { color: #fff; }
+
+/* ═══════════════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+/* ═══════════════════════════════════════════════════
+   GUIDA UTENTE — componenti
+═══════════════════════════════════════════════════ */
+
+/* Barra benvenuto */
+.guide-banner {
+  background: linear-gradient(135deg, #003B8E 0%, #1755A8 100%);
+  color: #fff;
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  flex-wrap: wrap;
+}
+.guide-banner-icon { font-size: 2rem; flex-shrink: 0; }
+.guide-banner strong { display: block; font-size: 1.0625rem; margin-bottom: 3px; }
+.guide-banner-chips {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.guide-chip {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.guide-chip:hover { background: rgba(255,255,255,0.28); }
+
+/* Box passi simulatore */
+.sim-steps {
+  background: var(--blue-light);
+  border: 1px solid #B8CDEE;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 24px;
+}
+.sim-steps-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-steps ol {
+  margin: 0; padding-left: 22px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.sim-steps ol li { margin-bottom: 2px; }
+.sim-steps ol li strong { color: var(--blue); }
+
+/* Box interpretazione risultato */
+.interpret-box {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 16px 20px;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.interpret-box-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Definizione termine */
+.term-box {
+  display: inline-block;
+  border-bottom: 2px dotted var(--blue-mid);
+  cursor: help;
+  color: inherit;
+  font-style: normal;
+  position: relative;
+}
+.term-box::after {
+  content: attr(data-def);
+  position: absolute;
+  bottom: 130%;
+  left: 0;
+  background: var(--text-primary);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: normal;
+  width: 260px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  box-shadow: var(--shadow-md);
+  font-weight: 400;
+  font-style: normal;
+}
+.term-box:hover::after,
+.term-box:focus::after { opacity: 1; }
+
+/* Insight callout */
+.insight {
+  background: var(--gold-bg);
+  border: 1px solid #E8C84A;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.insight-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+/* Legenda chart testuale */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-line {
+  width: 20px; height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Nota contesto */
+.context-note {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.context-note-icon { flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+
+/* Glossario inline */
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+.glo-item {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.glo-term {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+.glo-def {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* Live result card (sfondo simulatore dark) */
+.live-interpret {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.6;
+  min-height: 52px;
+  transition: all 0.3s;
+}
+.live-interpret strong { color: #FFD147; }
+
+/* Indicatore "cosa significa questo?" */
+.what-means {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
+  padding-left: 4px;
+  border-left: 2px solid var(--border);
+  line-height: 1.5;
+}
+
+/* Step numerato orizzontale */
+.how-to-steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 28px;
+  counter-reset: step;
+  flex-wrap: wrap;
+}
+.how-to-step {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 16px;
+  position: relative;
+}
+.how-to-step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -6px;
+  top: 18px;
+  color: var(--border-dark);
+  font-size: 1.25rem;
+}
+.how-to-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.how-to-text {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.how-to-text strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 0.9375rem; }
+
+/* Highlight result dinamico */
+.dyn-interpretation {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  min-height: 60px;
+  transition: background 0.3s;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-32 { grid-template-columns: 1fr; }
+  .benchmark-grid { grid-template-columns: 1fr; }
+  .num-input-group { grid-template-columns: 1fr; }
+  .pdr-options { grid-template-columns: 1fr; }
+  .scenario-ref-grid { grid-template-columns: 1fr; }
+  .container { padding: 0 20px; }
+  .nav-inner { padding: 0 20px; }
+  header .header-body { grid-template-columns: 1fr; padding: 24px 20px; }
+  .header-top { padding: 8px 20px; }
+  .sim-section, .sim-light { padding: 24px; }
+}
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr; }
+  .ew-row { flex-wrap: wrap; }
+  .ew-name { flex: 0 0 100%; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Vai al contenuto principale</a>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     HEADER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<header role="banner">
+  <div class="header-top">
+    <div class="header-logo" aria-hidden="true">🏛</div>
+    <span>Regione Campania &nbsp;·&nbsp; Direzione Generale Risorse Finanziarie</span>
+  </div>
+  <div class="header-body">
+    <div>
+      <h1>IRAP in Campania — Anni d'imposta 2020–2023</h1>
+      <p class="header-subtitle">Analisi strutturale, dinamiche settoriali, posizionamento competitivo e strumenti di simulazione per la policy</p>
+    </div>
+    <div>
+      <div class="header-badge">Uso interno<br>Febbraio 2026</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav role="navigation" aria-label="Sezioni della dashboard">
+  <div class="nav-inner">
+    <a href="#overview"   class="active">Panoramica</a>
+    <a href="#trend">Trend 2020–2023</a>
+    <a href="#benchmark">Benchmark RSO</a>
+    <a href="#settori">Settori ATECO</a>
+    <a href="#sim-sens">🔧 Simulatore Sensitività</a>
+    <a href="#sim-scenari">🔧 Classificatore Scenari</a>
+    <a href="#sim-ew">🔧 Early Warning</a>
+    <a href="#sim-pdr">🔧 Piano di Rientro</a>
+    <a href="#conclusioni">Conclusioni</a>
+  </div>
+</nav>
+
+<!-- BARRA GUIDA UTENTE -->
+<div class="guide-banner" role="region" aria-label="Guida all'uso della dashboard">
+  <span class="guide-banner-icon" aria-hidden="true">📖</span>
+  <div>
+    <strong>Come leggere questa dashboard</strong>
+    Le sezioni superiori mostrano i dati storici analizzati (grafici, tabelle, confronti).
+    Le quattro sezioni con 🔧 sono <em>strumenti interattivi</em>: basta muovere i cursori o inserire numeri per ottenere risposte immediate.
+    Non servono competenze tecniche — ogni simulatore ha istruzioni passo-passo.
+  </div>
+  <div class="guide-banner-chips">
+    <a href="#sim-sens"    class="guide-chip">🔧 Calcola Gettito</a>
+    <a href="#sim-scenari" class="guide-chip">🔧 Classifica Anno</a>
+    <a href="#sim-ew"      class="guide-chip">🔧 Semaforo Rischi</a>
+    <a href="#sim-pdr"     class="guide-chip">🔧 Piano Rientro</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main id="main-content">
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §0 — PANORAMICA / KPI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="overview" aria-labelledby="h-overview">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 0 · Quadro d'insieme</p>
+      <h2 class="section-title" id="h-overview">Risultati chiave 2020–2023</h2>
+      <p class="section-desc">Il quadriennio 2020–2023 registra una crescita robusta del gettito IRAP (+73,8%) trainata dall'espansione della base imponibile. L'aliquota effettiva rimane stabile attorno al 4,71%, ma la Campania applica l'aliquota nominale massima tra le Regioni a Statuto Ordinario.</p>
+    </div>
+
+    <!-- Glossario rapido -->
+    <div class="glossary-grid" style="margin-bottom:28px;">
+      <div class="glo-item">
+        <div class="glo-term">📌 IRAP (Imposta Regionale sulle Attività Produttive)</div>
+        <div class="glo-def">Tassa che le imprese pagano alla regione in base al loro valore della produzione — cioè a quanto producono/guadagnano, al netto di alcuni costi. Una quota rilevante del bilancio regionale campano dipende da questo gettito.</div>
+      </div>
+      <div class="glo-item">
+        <div class="glo-term">📌 Base Imponibile vs Imposta Netta</div>
+        <div class="glo-def">La <strong>base imponibile</strong> è l'imponibile su cui si calcola l'IRAP (valore produzione positivo meno deduzioni). L'<strong>imposta netta</strong> è quanto effettivamente viene pagato: base × aliquota effettiva. Maggiore la base → maggiore il gettito.</div>
+      </div>
+      <div class="glo-item">
+        <div class="glo-term">📌 Aliquota Ordinaria vs Aliquota Effettiva</div>
+        <div class="glo-def">L'<strong>aliquota ordinaria</strong> (4,97%) è quella "di legge" applicata nominalmente. L'<strong>aliquota effettiva</strong> (4,71% nel 2023) è il rapporto reale imposta/base: risulta inferiore per effetto di deduzioni, crediti e composizione dei contribuenti.</div>
+      </div>
+      <div class="glo-item">
+        <div class="glo-term">📌 VP+ e |VP−|</div>
+        <div class="glo-def">Il <strong>VP+</strong> è il valore della produzione positivo (imprese con ricavi > costi rilevanti). Il <strong>|VP−|</strong> è il valore della produzione negativo in valore assoluto (imprese in perdita). Un aumento di |VP−| riduce la base imponibile e quindi il gettito.</div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="kpi-card" aria-label="Imposta netta 2023: 4,12 miliardi di euro, +73,8% rispetto al 2020">
+        <div class="kpi-label">Imposta Netta 2023</div>
+        <div class="kpi-value">4,12 <span class="kpi-unit">Mld €</span></div>
+        <div class="kpi-delta delta-up" aria-label="più 73,8 percento rispetto al 2020">▲ +73,8% vs 2020</div>
+        <div class="kpi-note">CAGR 20,2% annuo</div>
+        <div class="what-means">Quanto le imprese campane hanno versato all'IRAP nel 2023. Quasi raddoppiato in 4 anni.</div>
+      </div>
+      <div class="kpi-card green" aria-label="Base imponibile 2023: 87,3 miliardi di euro, +75,4% rispetto al 2020">
+        <div class="kpi-label">Base Imponibile 2023</div>
+        <div class="kpi-value">87,3 <span class="kpi-unit">Mld €</span></div>
+        <div class="kpi-delta delta-up">▲ +75,4% vs 2020</div>
+        <div class="kpi-note">VP+ = 88,8 Mld €</div>
+        <div class="what-means">Il valore complessivo delle attività produttive tassabili in Campania. Cresce in parallelo al gettito.</div>
+      </div>
+      <div class="kpi-card amber" aria-label="Aliquota ordinaria: 4,97 percento, massima tra le Regioni a Statuto Ordinario">
+        <div class="kpi-label">Aliquota Ordinaria</div>
+        <div class="kpi-value">4,97 <span class="kpi-unit">%</span></div>
+        <div class="kpi-delta delta-warn">⚠ Massima RSO</div>
+        <div class="kpi-note">Ex aequo con Molise</div>
+        <div class="what-means">La Campania applica il prelievo IRAP più alto d'Italia tra le regioni a statuto ordinario — al tetto di legge.</div>
+      </div>
+      <div class="kpi-card" aria-label="Dichiarazioni 2023: 162.094, +8,2% rispetto al 2020">
+        <div class="kpi-label">Dichiarazioni 2023</div>
+        <div class="kpi-value">162.094</div>
+        <div class="kpi-delta delta-up">▲ +8,2% vs 2020</div>
+        <div class="kpi-note">Soc. Capitali: 77,8%</div>
+        <div class="what-means">Il numero di imprese e soggetti che hanno presentato una dichiarazione IRAP in Campania nel 2023.</div>
+      </div>
+    </div>
+
+    <div class="alert warn" role="alert" aria-label="Avviso: anomalia strutturale nel settore K nel 2023">
+      <div class="alert-title">⚠ Anomalia 2023 — Settore K (Attività Finanziarie e Assicurative)</div>
+      <div class="alert-body">
+        Il Valore della Produzione Negativo esplode da 1,85 a <strong>8,06 Mld €</strong> (+335,8% in un solo anno).
+        Il settore K genera il <strong>79,8% dell'intero |VP−|</strong> (6,43 Mld su 8,06) e spiega il 102,8% dell'incremento 2022→2023.
+        L'Indice di Squilibrio Produttivo (ISP) sale al <strong>9,08%</strong> — zona di attenzione, vicino alla soglia di allarme (10%).
+        Pattern compatibile con operazioni concentrate di grandi operatori finanziari.
+      </div>
+    </div>
+
+    <!-- Serie storica compatta -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-title">Serie Storica — Aggregati IRAP (Settore privato, perimetro omogeneo)</div>
+      <div class="card-subtitle">Fonte: Agenzia delle Entrate — CENT/IRAP REGIONE</div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" aria-label="Aggregati annuali IRAP Campania dal 2020 al 2023">
+          <thead>
+            <tr>
+              <th scope="col">Anno</th>
+              <th scope="col">Dichiarazioni</th>
+              <th scope="col">VP+ (Mld €)</th>
+              <th scope="col">|VP−| (Mld €)</th>
+              <th scope="col">Base (Mld €)</th>
+              <th scope="col">Imposta Netta (Mld €)</th>
+              <th scope="col">Aliquota Eff. (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2020</td><td>149.823</td><td>51,1</td><td>4,31</td><td>49,8</td><td>2,37</td><td>4,76%</td></tr>
+            <tr><td>2021</td><td>154.805</td><td>62,5</td><td>2,07</td><td>62,4</td><td>2,95</td><td>4,73%</td></tr>
+            <tr><td>2022</td><td>158.795</td><td>70,1</td><td>1,85</td><td>70,0</td><td>3,28</td><td>4,68%</td></tr>
+            <tr class="row-hl"><td><strong>2023</strong></td><td><strong>162.094</strong></td><td><strong>88,8</strong></td><td><strong>8,06</strong></td><td><strong>87,3</strong></td><td><strong>4,12</strong></td><td><strong>4,71%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §1 — TREND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="trend" aria-labelledby="h-trend">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 2 · Analisi temporale</p>
+      <h2 class="section-title" id="h-trend">Dinamiche 2020–2023</h2>
+    </div>
+
+    <div class="context-note" style="margin-bottom:24px;">
+      <span class="context-note-icon">💡</span>
+      <span><strong>Come leggere questi grafici:</strong> Le barre mostrano i valori assoluti anno per anno. Le linee tratteggiate mostrano l'andamento nel tempo. Passa il cursore sulle barre o i punti per vedere il valore esatto. Il 2020 è l'anno di partenza della pandemia — la crescita successiva è in parte un rimbalzo.</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">Base Imponibile e Imposta Netta</div>
+        <div class="card-subtitle">Settore privato (Mld €)</div>
+        <div class="chart-wrap chart-h300"><canvas id="cBase" aria-label="Grafico base imponibile e imposta netta 2020-2023"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(0,59,142,0.75);"></div><span><strong>Barre blu</strong> = base imponibile totale su cui si calcola l'IRAP</span></div>
+          <div class="legend-item"><div class="legend-line" style="background:#9A6B00;"></div><span><strong>Linea oro</strong> = imposta netta effettivamente versata</span></div>
+        </div>
+        <div class="insight" style="margin-top:12px;margin-bottom:0;">
+          <div class="insight-title">💡 Cosa ci dice questo grafico</div>
+          Le due curve crescono quasi in parallelo (+75% base, +74% imposta), confermando che la crescita del gettito è <strong>reale e strutturale</strong>, non frutto di aumenti di aliquota. L'economia campana ha prodotto significativamente di più.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">|VP−| — Valore della Produzione Negativo</div>
+        <div class="card-subtitle">Settore K vs altri settori (Mld €)</div>
+        <div class="chart-wrap chart-h300"><canvas id="cVPneg" aria-label="Grafico valore della produzione negativo per settore"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(155,28,28,0.8);"></div><span><strong>Rosso</strong> = settore K (Finanza & Assicurazioni) — causa principale dell'anomalia 2023</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(185,92,11,0.65);"></div><span><strong>Arancio</strong> = tutti gli altri settori messi insieme</span></div>
+        </div>
+        <div class="insight" style="margin-top:12px;margin-bottom:0;">
+          <div class="insight-title">⚠ Perché il 2023 è anomalo</div>
+          Il settore K passa da 0,05 Mld nel 2022 a <strong>6,43 Mld nel 2023</strong> di "perdite dichiarate". Questo non significa necessariamente crisi economica: può riflettere operazioni straordinarie di grandi gruppi finanziari. Va monitorato nel 2024.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Variazioni Anno su Anno (%)</div>
+        <div class="card-subtitle">Δ Imposta Netta e Δ Base Imponibile</div>
+        <div class="chart-wrap chart-h240"><canvas id="cVar" aria-label="Grafico variazioni percentuali annuali imposta e base"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(0,59,142,0.75);"></div><span><strong>Blu</strong> = quanto è cresciuta l'imposta netta rispetto all'anno prima</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(154,107,0,0.7);"></div><span><strong>Oro</strong> = quanto è cresciuta la base imponibile rispetto all'anno prima</span></div>
+        </div>
+        <div class="context-note" style="margin-top:12px;">
+          <span class="context-note-icon">📖</span>
+          <span>Le due barre sono quasi identiche ogni anno: <strong>questo è un segnale sano</strong>. Significa che le imprese pagano esattamente in proporzione a quanto producono, senza distorsioni.</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Aliquota Effettiva ed Elasticità</div>
+        <div class="card-subtitle">Aliquota effettiva (%) e elasticità imposta/base</div>
+        <div class="chart-wrap chart-h240"><canvas id="cAliq" aria-label="Grafico aliquota effettiva ed elasticità"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-line" style="background:#003B8E;"></div><span style="font-size:0.8125rem;color:var(--text-muted);"><strong>Linea blu continua</strong> = aliquota effettiva (sempre stabile ~4,7%)</span>
+          <div class="legend-item"><div class="legend-line" style="background:#145C36;border-top:2px dashed #145C36;height:0;border-radius:0;"></div><span><strong>Linea verde tratteggiata</strong> = elasticità (quanto cresce l'imposta per ogni 1% di crescita della base)</span></div>
+        </div>
+        <div class="context-note" style="margin-top:12px;">
+          <span class="context-note-icon">📖</span>
+          <span><strong>Elasticità vicino a 1</strong> (range 0,91–1,03) = ottimale. Significa: +1% di economia campana → circa +1% di gettito IRAP. Relazione lineare, sana, prevedibile.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §2 — BENCHMARK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="benchmark" aria-labelledby="h-benchmark">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 3 · Posizionamento competitivo</p>
+      <h2 class="section-title" id="h-benchmark">Benchmark Interregionale RSO (a.i. 2022)</h2>
+      <p class="section-desc">La Campania applica l'aliquota massima (4,97%) ma si colloca al <strong>7° posto per gettito assoluto</strong> e al <strong>11° posto su 15 per gettito pro capite</strong> (144 €/ab, vs media ponderata RSO 314 €/ab). <strong>Il livello del gettito è dominato dall'ampiezza della base imponibile, non dall'aliquota.</strong></p>
+    </div>
+
+    <div class="context-note" style="margin-bottom:24px;">
+      <span class="context-note-icon">📊</span>
+      <span><strong>Come leggere il grafico a dispersione:</strong> ogni punto rappresenta una regione. L'<strong>asse orizzontale</strong> mostra l'aliquota ordinaria (più a destra = aliquota più alta). L'<strong>asse verticale</strong> mostra il gettito per abitante (più in alto = più gettito per persona). Il punto più grande in basso a destra è la <strong>Campania</strong>: aliquota massima ma gettito pro capite tra i più bassi — solo 14ª su 15 regioni. Passa il cursore sopra ogni punto per vedere il dettaglio.</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Aliquota ordinaria vs Gettito pro capite — RSO</div>
+        <div class="card-subtitle">Fonte MEF Analisi Statistiche 2023 · ISTAT pop. 31/12/2022</div>
+        <div class="chart-wrap chart-h360"><canvas id="cBench" aria-label="Scatter plot aliquota ordinaria versus gettito pro capite regioni RSO"></canvas></div>
+        <div class="insight" style="margin-top:12px;margin-bottom:0;">
+          <div class="insight-title">💡 Il paradosso dell'aliquota massima (dati completi — tutte 15 RSO)</div>
+          Lombardia e Emilia-Romagna hanno l'aliquota <em>più bassa</em> (3,90%) eppure raccolgono il <em>gettito più alto</em> per abitante. La Campania ha l'aliquota <em>più alta in assoluto</em> (4,97%) ma produce appena <strong>144 €/ab</strong> — 11° posto su 15 regioni — nelle ultime 5 RSO per gettito pro capite nonostante l'aliquota più alta. Calabria, Basilicata e Molise hanno aliquote alte o basse senza differenze nel gettito pro capite. La conclusione è netta: <strong>il gettito dipende dalla struttura economica, non dall'aliquota.</strong>
+        </div>
+      </div>
+      <div>
+          <div class="card">
+            <div class="card-title">Ranking Completo RSO — Imposta Netta (a.i. 2022)</div>
+            <div class="card-subtitle">Fonte: file <em>aliquote_fiscali_2025_escluse_PA_v10</em> · Escluse PA istituzionali · ISTAT pop. 31/12/2022</div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" aria-label="Ranking imposta netta IRAP per regione anno 2022 tutte 15 RSO">
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th><th scope="col">Regione</th>
+                    <th scope="col">Aliq. ord. (%)</th><th scope="col">Gettito (M€)</th>
+                    <th scope="col">€/abitante</th><th scope="col">Rank p.c.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>Lombardia</td><td>3,90</td><td>5.376,1</td><td>539</td><td>1°</td></tr>
+                  <tr><td>2</td><td>Lazio</td><td>4,82</td><td>2.744,6</td><td>480</td><td>2°</td></tr>
+                  <tr><td>3</td><td>Veneto</td><td>4,08</td><td>1.557,9</td><td>321</td><td>4°</td></tr>
+                  <tr><td>4</td><td>Emilia-Romagna</td><td>3,90</td><td>1.467,4</td><td>331</td><td>3°</td></tr>
+                  <tr><td>5</td><td>Piemonte</td><td>3,90</td><td>1.067,7</td><td>251</td><td>6°</td></tr>
+                  <tr><td>6</td><td>Toscana</td><td>3,90</td><td>1.066,3</td><td>291</td><td>5°</td></tr>
+                  <tr class="row-hl"><td>7</td><td>⭐ Campania</td><td>4,97</td><td>805,2</td><td>144</td><td>11°</td></tr>
+                  <tr><td>8</td><td>Puglia</td><td>4,82</td><td>456,6</td><td>117</td><td>12°</td></tr>
+                  <tr><td>9</td><td>Marche</td><td>4,73</td><td>345,0</td><td>232</td><td>7°</td></tr>
+                  <tr><td>10</td><td>Liguria</td><td>3,90</td><td>296,7</td><td>197</td><td>8°</td></tr>
+                  <tr><td>11</td><td>Abruzzo</td><td>4,82</td><td>218,9</td><td>172</td><td>10°</td></tr>
+                  <tr><td>12</td><td>Umbria</td><td>3,90</td><td>148,4</td><td>173</td><td>9°</td></tr>
+                  <tr><td>13</td><td>Calabria</td><td>4,82</td><td>132,9</td><td>72</td><td>15°</td></tr>
+                  <tr><td>14</td><td>Basilicata</td><td>3,90</td><td>52,8</td><td>98</td><td>14°</td></tr>
+                  <tr><td>15</td><td>Molise</td><td>4,82</td><td>31,4</td><td>108</td><td>13°</td></tr>
+                  <tr style="background:var(--bg-alt);font-weight:600;">
+                    <td>—</td><td>Totale / Media pond.</td><td>—</td><td><strong>15.767,9</strong></td><td><strong>314</strong></td><td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        <div class="alert info" style="margin-top:16px;">
+          <div class="alert-title">ℹ Indice PFR = 114,1 · Rank pro capite: 11° su 15 RSO</div>
+          <div class="alert-body">L'aliquota campana supera del 14% la media RSO. Il gap pro capite (144 vs 314 €/ab ponderati su tutte le 15 RSO) non è di policy ma di struttura produttiva. <strong>Espandere la base imponibile vale molto di più che mantenere un'aliquota già al tetto.</strong><br><span style="font-size:0.8125rem;opacity:0.75;">Dati aggiornati con tutte le 15 RSO · Fonte: aliquote_fiscali_2025_escluse_PA_v10</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §3 — SETTORI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="settori" aria-labelledby="h-settori">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 5 · Analisi settoriale</p>
+      <h2 class="section-title" id="h-settori">Composizione e dinamiche ATECO 2020–2023</h2>
+    </div>
+
+    <div class="context-note" style="margin-bottom:24px;">
+      <span class="context-note-icon">📊</span>
+      <span><strong>Il grafico di sinistra</strong> mostra quanto ogni settore contribuisce al gettito IRAP nel 2023. <strong>Il grafico di destra</strong> (shift-share) mostra chi ha fatto crescere o scendere il gettito dal 2020 al 2023: le barre verdi sono settori che hanno aumentato la loro quota, quella rossa (Servizi Info) è l'unico che ha perso.</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top 10 Settori — Imposta Netta 2023</div>
+        <div class="card-subtitle">Mld € · prime 10 sezioni = 94,6% del gettito</div>
+        <div class="chart-wrap chart-h360"><canvas id="cAteco" aria-label="Grafico top 10 settori ATECO per imposta netta 2023"></canvas></div>
+        <div class="context-note" style="margin-top:12px;">
+          <span class="context-note-icon">💡</span>
+          <span>Il settore K (Finanza & Assicurazioni) è al primo posto con il 22,4% del gettito totale, nonostante abbia solo 2.699 dichiaranti su 162.094. Pochissime imprese molto grandi generano il gettito di decine di migliaia di PMI.</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Shift-Share — Contributi alla Crescita 2020→2023</div>
+        <div class="card-subtitle">Δ imposta netta per settore in Mln € · totale +1.750 Mln</div>
+        <div class="chart-wrap chart-h360"><canvas id="cShift" aria-label="Grafico shift share contributi settoriali crescita gettito"></canvas></div>
+        <div class="context-note" style="margin-top:12px;">
+          <span class="context-note-icon">💡</span>
+          <span>Le Costruzioni (F) quasi triplicano grazie al <strong>Superbonus 110%</strong>. L'Alloggio/Ristorazione (I) cresce per la ripresa post-pandemia. I Servizi Informatici (J) calano per riposizionamento dei grandi operatori.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §4 — SIMULATORE 1: SENSITIVITÀ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="sim-sens" aria-labelledby="h-sens">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 8.2 · Simulatore interattivo</p>
+      <h2 class="section-title" id="h-sens">🔧 Calcolatore di Sensitività Gettito</h2>
+      <p class="section-desc">Questo strumento risponde alla domanda: <em>"Se la base imponibile cresce (o cala) del X%, o se l'aliquota cambia, quanto cambia il gettito IRAP?"</em> Non serve alcuna competenza tecnica — basta muovere i cursori.</p>
+    </div>
+
+    <!-- Passi d'uso -->
+    <div class="how-to-steps" style="margin-bottom:32px;" aria-label="Istruzioni d'uso in quattro passi">
+      <div class="how-to-step">
+        <div class="how-to-num" aria-hidden="true">1</div>
+        <div class="how-to-text"><strong>Sposta la base</strong> verso destra se prevedi crescita economica, a sinistra per uno scenario di contrazione</div>
+      </div>
+      <div class="how-to-step">
+        <div class="how-to-num" aria-hidden="true">2</div>
+        <div class="how-to-text"><strong>Regola l'aliquota</strong> per simulare l'impatto di una riduzione (es. uscita Piano Rientro) — il limite è 4,97%</div>
+      </div>
+      <div class="how-to-step">
+        <div class="how-to-num" aria-hidden="true">3</div>
+        <div class="how-to-text"><strong>Leggi il gettito</strong> stimato in tempo reale e la variazione rispetto al 2023 osservato</div>
+      </div>
+      <div class="how-to-step">
+        <div class="how-to-num" aria-hidden="true">4</div>
+        <div class="how-to-text"><strong>Consulta la mappa</strong> a destra: ogni cella è uno scenario, passa sopra con il cursore per il dettaglio</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- SIMULATORE -->
+      <div class="sim-section" role="form" aria-label="Simulatore di sensitività gettito IRAP">
+        <h2>Calcola l'Imposta Netta in Tempo Reale</h2>
+        <p class="sim-desc">I valori di partenza corrispondono esattamente al 2023 osservato. Modificali liberamente per esplorare scenari futuri.</p>
+
+        <div class="sim-control">
+          <label for="sl-base">
+            📦 Base Imponibile (Mld €)
+            <span class="ctrl-value" id="lbl-base" aria-live="polite">87,3 Mld €</span>
+          </label>
+          <input type="range" id="sl-base"
+            min="40" max="120" step="0.5" value="87.3"
+            aria-label="Base imponibile in miliardi di euro, valore corrente 87,3"
+            aria-valuemin="40" aria-valuemax="120" aria-valuenow="87.3">
+          <div style="display:flex;justify-content:space-between;font-size:0.8125rem;color:rgba(255,255,255,0.55);margin-top:4px;">
+            <span>40 Mld (scenario basso)</span><span>↑ 2023</span><span>120 Mld (scenario alto)</span>
+          </div>
+          <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:8px;padding:8px;background:rgba(255,255,255,0.08);border-radius:6px;">
+            💡 <strong>Cosa muove la base?</strong> Cresce se le imprese campane aumentano il fatturato, se arrivano nuovi investimenti, se si riducono le perdite. Un aumento del 10% vale circa <strong>+0,41 Mld €</strong> di gettito aggiuntivo.
+          </div>
+        </div>
+
+        <div class="sim-control" style="margin-top:20px;">
+          <label for="sl-aliq">
+            🎯 Aliquota Effettiva (%)
+            <span class="ctrl-value" id="lbl-aliq" aria-live="polite">4,71%</span>
+          </label>
+          <input type="range" id="sl-aliq"
+            min="3.90" max="4.97" step="0.01" value="4.71"
+            aria-label="Aliquota effettiva in percentuale, valore corrente 4,71 percento"
+            aria-valuemin="3.90" aria-valuemax="4.97" aria-valuenow="4.71">
+          <div style="display:flex;justify-content:space-between;font-size:0.8125rem;color:rgba(255,255,255,0.55);margin-top:4px;">
+            <span>3,90% — base nazionale</span><span>4,71% obs.</span><span>4,97% — massimo</span>
+          </div>
+          <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:8px;padding:8px;background:rgba(255,255,255,0.08);border-radius:6px;">
+            💡 <strong>L'aliquota è già al tetto massimo (4,97%).</strong> Può calare solo con l'uscita dal Piano di Rientro sanitario. Il cursore permette di simulare quanto gettito si perderebbe riducendola.
+          </div>
+        </div>
+
+        <div class="sim-result" aria-live="polite" aria-atomic="true" style="margin-top:24px;">
+          <div class="sim-result-label">📊 Imposta Netta Stimata</div>
+          <div class="sim-result-value" id="res-imposta">4,12 Mld €</div>
+          <div class="sim-result-delta" id="res-delta">= Valore osservato 2023</div>
+          <div class="sim-result-note">⚠ Stima meccanica (base × aliquota). Non include effetti comportamentali.</div>
+        </div>
+
+        <!-- INTERPRETAZIONE DINAMICA -->
+        <div class="live-interpret" id="sens-interpret" aria-live="polite" aria-atomic="true">
+          I valori impostati corrispondono al <strong>punto di partenza 2023</strong>. Muovi i cursori per simulare scenari alternativi.
+        </div>
+
+        <div class="compare-bar" style="margin-top:20px;">
+          <div class="compare-bar-label">📏 Confronto visivo con il gettito 2023 (4,12 Mld €)</div>
+          <div class="compare-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar-aria">
+            <div class="compare-bar-fill" id="bar-fill" style="width:50%;">
+              <span id="bar-label">4,12 Mld €</span>
+            </div>
+            <span class="compare-bar-max">6,0 Mld</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP STATICA -->
+      <div class="card" style="overflow-x:auto;">
+        <div class="card-title">Mappa completa: Imposta netta stimata (Mld €)</div>
+        <div class="card-subtitle">Aliquota eff. ↕ da 3,90% (base naz.) a 4,97% (max) · Base ↔ da 60 a 110 Mld · Bordo dorato = punto osservato 2023</div>
+        <div id="heatmapWrap" style="overflow-x:auto;margin-top:8px;"></div>
+        <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;align-items:center;font-size:0.8125rem;color:var(--text-muted);">
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:16px;height:16px;background:#EFF7FF;border:1px solid #ccc;border-radius:3px;"></div> Gettito basso</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:16px;height:16px;background:#FBBF24;border-radius:3px;"></div> Zona media</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:16px;height:16px;background:#1D4ED8;border-radius:3px;"></div> Gettito elevato</div>
+          <div style="display:flex;align-items:center;gap:6px;"><div style="width:14px;height:14px;border:3px solid #9A6B00;border-radius:2px;"></div> Punto 2023</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §5 — SIMULATORE 2: CLASSIFICATORE SCENARI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="sim-scenari" aria-labelledby="h-scenari">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 8.3 · Simulatore interattivo</p>
+      <h2 class="section-title" id="h-scenari">🔧 Classificatore Scenari — inserisci i dati, ottieni lo scenario</h2>
+      <p class="section-desc">Ogni anno, quando arrivano i nuovi dati IRAP, questo strumento ti dice <em>cosa sta succedendo</em> e <em>cosa fare</em>. Inserisci le variazioni osservate rispetto all'anno precedente: il sistema assegna automaticamente uno dei quattro scenari previsti nel documento e indica le azioni di monitoraggio raccomandate.</p>
+    </div>
+
+    <!-- Come si usa -->
+    <div class="sim-steps" style="margin-bottom:28px;">
+      <div class="sim-steps-title">📋 Come usare questo strumento ogni anno</div>
+      <ol>
+        <li><strong>Scarica i dati</strong> dal portale CENT (Agenzia delle Entrate) per l'anno appena chiuso</li>
+        <li><strong>Calcola le variazioni</strong> rispetto all'anno precedente per ogni voce (es. se la base imponibile è passata da 87,3 a 93,1 Mld, la variazione è +6,7%)</li>
+        <li><strong>Inserisci i valori</strong> nei campi sottostanti — lascia vuoti quelli che non hai ancora</li>
+        <li>Clicca <strong>"Classifica lo Scenario"</strong> e leggi il risultato con le azioni raccomandate</li>
+        <li><strong>Registra l'esito</strong> in un log di monitoraggio per avere uno storico pluriennale</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="sim-light" role="form" aria-label="Classificatore scenari IRAP">
+        <h2>Inserisci i dati YoY osservati</h2>
+        <p class="sim-desc">Valori percentuali rispetto all'anno precedente. Usa il segno + per crescita, − per calo. I campi vuoti vengono ignorati.</p>
+
+        <div class="num-input-group">
+          <div class="num-field">
+            <label for="f-dbase">Δ% Base Imponibile</label>
+            <span class="field-hint">Es. +24,8 per 2022→2023 · Il valore di tassazione del sistema produttivo</span>
+            <input type="number" id="f-dbase" step="0.1" placeholder="es. 24.8" aria-label="Variazione percentuale base imponibile">
+          </div>
+          <div class="num-field">
+            <label for="f-dimp">Δ% Imposta Netta</label>
+            <span class="field-hint">Es. +25,6 per 2022→2023 · Quanto IRAP è stato effettivamente incassato</span>
+            <input type="number" id="f-dimp" step="0.1" placeholder="es. 25.6" aria-label="Variazione percentuale imposta netta">
+          </div>
+          <div class="num-field">
+            <label for="f-daliq">Δ Aliquota Effettiva (pp)</label>
+            <span class="field-hint">Es. +0,03 pp · Normalmente &lt;0,10 pp · Oltre ±0,10 = segnale anomalo</span>
+            <input type="number" id="f-daliq" step="0.01" placeholder="es. 0.03" aria-label="Variazione in punti percentuale aliquota effettiva">
+          </div>
+          <div class="num-field">
+            <label for="f-isp">ISP — Squilibrio Produttivo (%)</label>
+            <span class="field-hint">|VP−| / VP+ × 100 · Normale: &lt;5% · Attenzione: 5–10% · Allarme: &gt;10%</span>
+            <input type="number" id="f-isp" step="0.1" placeholder="es. 9.08" aria-label="Indice di squilibrio produttivo in percentuale">
+          </div>
+          <div class="num-field">
+            <label for="f-conc">Concentrazione |VP−| (%)</label>
+            <span class="field-hint">Quota 1° settore su tutte le perdite · Es. 79,8% = quasi tutto è nel settore K</span>
+            <input type="number" id="f-conc" step="0.1" placeholder="es. 79.8" aria-label="Concentrazione VP negativo quota primo settore">
+          </div>
+          <div class="num-field">
+            <label for="f-vpn">Δ VP Nullo (pp)</label>
+            <span class="field-hint">Variazione % dich. con VP=0 · Negativo = meno "fermi" = positivo · Positivo = più imprese in stasi</span>
+            <input type="number" id="f-vpn" step="0.1" placeholder="es. -1.4" aria-label="Variazione in punti percentuale dichiarazioni con VP nullo">
+          </div>
+        </div>
+
+        <button onclick="classificaScenario()"
+          style="background:var(--blue);color:#fff;border:none;padding:14px 32px;font-size:1rem;font-weight:700;border-radius:var(--radius);cursor:pointer;width:100%;transition:background 0.2s;"
+          onmouseover="this.style.background='#1755A8'" onmouseout="this.style.background='var(--blue)'"
+          aria-label="Clicca per classificare lo scenario">
+          ▶ Classifica lo Scenario e Ottieni le Azioni
+        </button>
+
+        <div id="scenario-result" class="scenario-badge" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <!-- Riferimento scenari -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title" style="margin-bottom:16px;">Scenari di Riferimento</div>
+          <div class="scenario-ref-grid">
+            <div class="scenario-ref sref-a">
+              <div class="sref-letter">A</div>
+              <div class="sref-name">Continuità (ciclo ordinario)</div>
+              <ul class="sref-signals">
+                <li>Δ base e Δ imposta coerenti ±2–5%</li>
+                <li>Aliquota eff. stabile (Δ &lt; ±0,05 pp)</li>
+                <li>|VP−| stabile · VP nullo in calo</li>
+              </ul>
+            </div>
+            <div class="scenario-ref sref-b">
+              <div class="sref-letter">B</div>
+              <div class="sref-name">Normalizzazione |VP−|</div>
+              <ul class="sref-signals">
+                <li>|VP−| in forte calo (&gt;30%)</li>
+                <li>ISP &gt; 5% ma concentrato in 1–2 sett.</li>
+                <li>Concentrazione |VP−| &gt; 60%</li>
+              </ul>
+            </div>
+            <div class="scenario-ref sref-c">
+              <div class="sref-letter">C</div>
+              <div class="sref-name">Stress (perdite diffuse)</div>
+              <ul class="sref-signals">
+                <li>Base in calo (&gt;3%) + VP nullo ↑</li>
+                <li>|VP−| distribuito su più settori</li>
+                <li>HHI |VP−| in diminuzione</li>
+              </ul>
+            </div>
+            <div class="scenario-ref sref-d">
+              <div class="sref-letter">D</div>
+              <div class="sref-name">Shock di Policy</div>
+              <ul class="sref-signals">
+                <li>Δ aliquota eff. &gt; ±0,10 pp</li>
+                <li>Elasticità imposta/base ≠ 1</li>
+                <li>Base stabile, imposta in scostamento</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="alert ok">
+          <div class="alert-title">💡 Come usarlo ogni anno</div>
+          <div class="alert-body">Calcola le variazioni YoY dall'export CENT · inseriscile nei campi · leggi lo scenario dominante · attiva le azioni indicate. Registra l'esito in un log di monitoraggio per il confronto pluriennale.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §6 — SIMULATORE 3: EARLY WARNING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="sim-ew" aria-labelledby="h-ew">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 8.4 · Simulatore interattivo</p>
+      <h2 class="section-title" id="h-ew">🚦 Early Warning — Semaforo degli Indicatori di Rischio</h2>
+      <p class="section-desc">Questo è il <strong>pannello di controllo annuale</strong> dell'IRAP campano. Funziona come il cruscotto di un'auto: 6 spie che segnalano verde (tutto normale), giallo (controllare), rosso (intervenire). Aggiorna i valori quando arrivano i nuovi dati di ogni annualità.</p>
+    </div>
+
+    <!-- Istruzioni passo-passo -->
+    <div class="sim-steps" style="margin-bottom:28px;">
+      <div class="sim-steps-title">📋 Come aggiornare il semaforo ogni anno</div>
+      <ol>
+        <li>Apri l'export CENT dell'anno appena chiuso e calcola i valori richiesti per ogni indicatore (formule nella colonna di destra)</li>
+        <li>Sostituisci i valori nei campi bianchi della tabella — il semaforo si aggiorna <strong>istantaneamente</strong> a ogni modifica</li>
+        <li>Guarda il <strong>contatore in fondo</strong>: quanti indicatori sono in verde, giallo, rosso?</li>
+        <li>Se ci sono 2+ segnali in rosso → attiva il protocollo di approfondimento (Scenario C o D nel classificatore)</li>
+        <li>Se tutti i segnali sono verdi → procedere con il monitoraggio trimestrale ordinario</li>
+      </ol>
+    </div>
+
+    <div class="context-note" style="margin-bottom:20px;">
+      <span class="context-note-icon">📌</span>
+      <span><strong>I valori precaricati sono quelli osservati nel 2023.</strong> Nota: nel 2023 il semaforo mostra 1 allarme (Concentrazione |VP−|) e 2 attenzioni (ISP e ICD). Questo suggerisce un anno anomalo ma non di crisi — compatibile con il Scenario B (normalizzazione concentrata nel settore K).</span>
+    </div>
+
+    <div class="card" role="form" aria-label="Dashboard Early Warning indicatori IRAP">
+
+      <!-- Header tabella -->
+      <div style="display:grid;grid-template-columns:220px 140px 160px 1fr;gap:0;padding:10px 0 6px;border-bottom:2px solid var(--border);margin-bottom:4px;">
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);padding-left:4px;">Indicatore</div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);text-align:center;">Valore attuale</div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);text-align:center;">Stato</div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Soglie (modifica il valore → il semaforo cambia)</div>
+      </div>
+
+      <!-- ALIQUOTA EFFETTIVA -->
+      <div class="ew-row">
+        <div class="ew-name">
+          Aliquota Effettiva
+          <span class="ew-def">Imposta netta ÷ Base × 100</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Variazione vs anno precedente. Nel 2023: +0,03 pp rispetto al 2022</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-aliq" value="4.71" step="0.01" min="0" max="8"
+            aria-label="Valore aliquota effettiva" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">valore %</div>
+        </div>
+        <div class="ew-light" id="lew-aliq" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 Normale: variazione &lt; ±0,10 pp dall'anno prima</span>
+          <span class="thr thr-warn">🟡 Attenzione: variazione tra ±0,10 e ±0,20 pp</span>
+          <span class="thr thr-alr">🔴 Allarme: variazione &gt; ±0,20 pp — possibile shock normativo</span>
+        </div>
+      </div>
+
+      <!-- ISP -->
+      <div class="ew-row">
+        <div class="ew-name">
+          ISP — Squilibrio Produttivo
+          <span class="ew-def">Perdite totali ÷ Ricavi positivi × 100</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Misura quante perdite ci sono rispetto ai ricavi. Valore 2023: 9,08% (alta attenzione)</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-isp" value="9.08" step="0.01" min="0" max="100"
+            aria-label="Valore indice squilibrio produttivo" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">valore %</div>
+        </div>
+        <div class="ew-light" id="lew-isp" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 Normale: &lt; 5% — poche perdite, sistema produttivo sano</span>
+          <span class="thr thr-warn">🟡 Attenzione: 5–10% — monitorare composizione settoriale</span>
+          <span class="thr thr-alr">🔴 Allarme: &gt; 10% — perdite significative, analisi urgente</span>
+        </div>
+      </div>
+
+      <!-- CONCENTRAZIONE -->
+      <div class="ew-row">
+        <div class="ew-name">
+          Concentrazione |VP−|
+          <span class="ew-def">Quota del settore con più perdite sul totale perdite</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Nel 2023: settore K genera il 79,8% di tutte le perdite → anomalia localizzata, non sistemica</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-conc" value="79.8" step="0.1" min="0" max="100"
+            aria-label="Valore concentrazione VP negativo" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">valore %</div>
+        </div>
+        <div class="ew-light" id="lew-conc" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 &lt; 60%: perdite distribuite — rischio sistemico più elevato ma meno concentrato</span>
+          <span class="thr thr-warn">🟡 60–75%: concentrazione moderata — approfondire 1–2 settori</span>
+          <span class="thr thr-alr">🔴 &gt; 75%: altissima concentrazione — fenomeno isolato, analizzare quel settore specifico</span>
+        </div>
+      </div>
+
+      <!-- VP NULLO -->
+      <div class="ew-row">
+        <div class="ew-name">
+          VP Nullo (%)
+          <span class="ew-def">% di dichiarazioni con Valore Produzione = 0</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Imprese "ferme" o in attività minima. Nel 2023: 18,6%, in calo rispetto al 2022 (+segnale positivo)</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-vpn" value="18.6" step="0.1" min="0" max="100"
+            aria-label="Valore quota dichiarazioni VP nullo" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">valore %</div>
+        </div>
+        <div class="ew-light" id="lew-vpn" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 Trend in calo: meno imprese inattive = economia in espansione</span>
+          <span class="thr thr-warn">🟡 Aumento di +1 pp rispetto all'anno prima: possibile inizio rallentamento</span>
+          <span class="thr thr-alr">🔴 Aumento &gt; +3 pp: molte imprese si fermano — segnale di recessione</span>
+        </div>
+      </div>
+
+      <!-- ELASTICITÀ -->
+      <div class="ew-row">
+        <div class="ew-name">
+          Elasticità Imposta/Base
+          <span class="ew-def">Δ% imposta ÷ Δ% base imponibile</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Quanto cresce l'imposta per ogni 1% di crescita della base. Normale: circa 1,0. Nel 2023: 1,03 — ottimale</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-elast" value="1.03" step="0.01" min="-5" max="5"
+            aria-label="Valore elasticità imposta base" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">indice</div>
+        </div>
+        <div class="ew-light" id="lew-elast" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 0,80–1,20: relazione sana e proporzionale tra base e imposta</span>
+          <span class="thr thr-warn">🟡 &lt;0,80 o &gt;1,20: disallineamento — possibili variazioni di aliquota o deduzioni anomale</span>
+          <span class="thr thr-alr">🔴 &lt;0,60 o &gt;1,50: forte disallineamento — verificare modifiche normative o errori nei dati</span>
+        </div>
+      </div>
+
+      <!-- ICD -->
+      <div class="ew-row">
+        <div class="ew-name">
+          ICD — Scostamento Base
+          <span class="ew-def">(1 − Base / VP+) × 100 — incidenza deduzioni nette</span>
+          <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Quanto della produzione positiva viene "eroso" da deduzioni prima di diventare base tassabile. Nel 2023: 1,63% — ancora sotto la soglia</span>
+        </div>
+        <div class="ew-input-wrap">
+          <input type="number" id="ew-icd" value="1.63" step="0.01" min="0" max="20"
+            aria-label="Valore ICD scostamento base" oninput="aggiornaEW()">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;text-align:center;">valore %</div>
+        </div>
+        <div class="ew-light" id="lew-icd" role="status" aria-live="polite"><div class="traffic-dot"></div><span>—</span></div>
+        <div class="ew-thresholds">
+          <span class="thr thr-ok">🟢 &lt; 2%: livello contenuto, deduzioni limitate rispetto alla produzione</span>
+          <span class="thr thr-warn">🟡 2–4%: deduzioni in crescita — monitorare composizione contribuenti</span>
+          <span class="thr thr-alr">🔴 &gt; 4%: alto scostamento — verificare agevolazioni o modifiche alla base di calcolo</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- SOMMARIO EW + INTERPRETAZIONE GLOBALE -->
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start;" role="status" aria-live="polite" aria-atomic="true">
+        <div style="display:grid;grid-template-columns:1fr;gap:12px;">
+          <div style="background:var(--green-bg);border-radius:var(--radius);padding:20px;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:700;color:var(--green);" id="cnt-ok">—</div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--green);">✅ Indicatori OK</div>
+          </div>
+          <div style="background:var(--gold-bg);border-radius:var(--radius);padding:20px;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:700;color:var(--gold);" id="cnt-warn">—</div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--gold);">⚠️ In Attenzione</div>
+          </div>
+          <div style="background:var(--red-bg);border-radius:var(--radius);padding:20px;text-align:center;">
+            <div style="font-size:2.5rem;font-weight:700;color:var(--red);" id="cnt-alarm">—</div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--red);">🔴 In Allarme</div>
+          </div>
+        </div>
+        <div>
+          <div class="interpret-box" id="ew-global-interpret" aria-live="polite">
+            <div class="interpret-box-title">📊 Lettura complessiva del semaforo</div>
+            Aggiorna i valori per ricevere la lettura complessiva del profilo di rischio per l'anno analizzato.
+          </div>
+          <div class="insight" style="margin-top:16px;">
+            <div class="insight-title">💡 Come interpretare il semaforo nel tempo</div>
+            Un semaforo <strong>tutto verde</strong> indica un anno ordinario → monitoraggio standard trimestrale.
+            <strong>Uno o due gialli</strong> → approfondimento settoriale, verificare se il trend si conferma l'anno dopo.
+            <strong>Un rosso + due gialli</strong> (come nel 2023) → attivare Scenario B o C nel classificatore, predisporre nota di allerta alla Direzione.
+            <strong>Due o più rossi</strong> → convocazione d'urgenza del gruppo di monitoraggio, stima impatto sul bilancio regionale.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §7 — SIMULATORE 4: PIANO DI RIENTRO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="sim-pdr" aria-labelledby="h-pdr">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 8.5 · Simulatore interattivo</p>
+      <h2 class="section-title" id="h-pdr">🏥 Simulatore Piano di Rientro Sanitario — Impatto sul Gettito IRAP</h2>
+      <p class="section-desc">La Campania è in Piano di Rientro sanitario dal 2007. Questo vincolo obbliga la regione ad applicare <strong>aliquote IRAP più alte</strong> per finanziare il disavanzo sanitario. Se la regione uscisse dal Piano, l'aliquota potrebbe scendere — ma quanto gettito si perderebbe? Questo simulatore risponde a quella domanda.</p>
+    </div>
+
+    <!-- Contesto procedurale -->
+    <div class="alert info" style="margin-bottom:28px;">
+      <div class="alert-title">📋 Stato procedurale aggiornato — Febbraio 2026</div>
+      <div class="alert-body">
+        La Campania ha chiesto di uscire dal Piano di Rientro nel <strong>febbraio 2024</strong>.
+        Il <strong>Ministero della Salute ha negato</strong> l'uscita ad agosto 2025 per criticità su screening oncologici e rete anziani.
+        Il <strong>TAR Campania ha accolto il ricorso</strong> della Regione il 14 novembre 2025.
+        Il Ministero ha presentato <strong>appello al Consiglio di Stato</strong>. Esito ancora non noto.
+        Questo simulatore permette di valutare le tre ipotesi di aliquota in funzione dell'esito del contenzioso.
+      </div>
+    </div>
+
+    <!-- Spiegazione delle 3 ipotesi -->
+    <div class="sim-steps" style="margin-bottom:28px;">
+      <div class="sim-steps-title">🔍 Cosa significano le tre ipotesi di aliquota</div>
+      <ol>
+        <li><strong>Ipotesi I — Status quo (4,97%):</strong> nessuna variazione. La Campania rimane nel Piano di Rientro o l'uscita non comporta riduzioni. Il gettito 2023 è mantenuto integralmente.</li>
+        <li><strong>Ipotesi II — Rimozione automatica (4,82%):</strong> l'uscita dal Piano elimina solo la maggiorazione automatica prevista dalla Legge 191/2009 (−0,15 pp). Le altre maggiorazioni regionali restano. Perdita stimata di circa 131 M€/anno.</li>
+        <li><strong>Ipotesi III — Allineamento base nazionale (3,90%):</strong> la Regione azzera tutte le maggiorazioni e si allinea alle regioni virtuose (Lombardia, Emilia-Romagna, Piemonte). Massima riduzione del carico fiscale sulle imprese, ma perdita di gettito stimata in circa 934 M€/anno — quasi il 23% del gettito attuale.</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="sim-light" role="form" aria-label="Simulatore impatto Piano di Rientro su gettito IRAP">
+        <h2>🎛 Scegli l'ipotesi e calcola l'impatto</h2>
+        <p class="sim-desc">Clicca su un'ipotesi (1, 2 o 3) e regola la base imponibile attesa. Il gettito stimato e la variazione si aggiornano in tempo reale.</p>
+
+        <!-- Radio: ipotesi aliquota -->
+        <fieldset style="border:none;margin-bottom:16px;">
+          <legend style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:14px;">📌 Seleziona l'ipotesi di aliquota nominale post-uscita:</legend>
+          <div class="pdr-options">
+            <div class="pdr-option i">
+              <input type="radio" name="pdr" id="pdr1" value="4.97" checked onchange="aggiornaSimPDR()" aria-label="Ipotesi I: status quo aliquota 4,97 percento">
+              <label class="pdr-card" for="pdr1">
+                <div class="pdr-hy">Ipotesi I</div>
+                <div class="pdr-al">4,97%</div>
+                <div class="pdr-desc">Nessuna riduzione<br><em>Piano non risolto</em></div>
+              </label>
+            </div>
+            <div class="pdr-option ii">
+              <input type="radio" name="pdr" id="pdr2" value="4.82" onchange="aggiornaSimPDR()" aria-label="Ipotesi II: rimozione maggiorazione automatica aliquota 4,82 percento">
+              <label class="pdr-card" for="pdr2">
+                <div class="pdr-hy">Ipotesi II</div>
+                <div class="pdr-al">4,82%</div>
+                <div class="pdr-desc">−0,15 pp<br><em>Solo maggiorazione L.191/2009</em></div>
+              </label>
+            </div>
+            <div class="pdr-option iii">
+              <input type="radio" name="pdr" id="pdr3" value="3.90" onchange="aggiornaSimPDR()" aria-label="Ipotesi III: aliquota base nazionale 3,90 percento">
+              <label class="pdr-card" for="pdr3">
+                <div class="pdr-hy">Ipotesi III</div>
+                <div class="pdr-al">3,90%</div>
+                <div class="pdr-desc">−1,07 pp<br><em>Allineamento base naz.</em></div>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Slider base proiezione -->
+        <div style="margin-bottom:20px;">
+          <label for="sl-pdr-base" style="display:flex;justify-content:space-between;align-items:center;font-size:0.9375rem;font-weight:600;color:var(--text-primary);margin-bottom:10px;">
+            📦 Base Imponibile di proiezione (Mld €)
+            <span style="font-size:1.25rem;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;" id="lbl-pdr-base">87,3 Mld €</span>
+          </label>
+          <input type="range" id="sl-pdr-base"
+            min="80" max="110" step="0.5" value="87.3"
+            style="width:100%;background:var(--bg-alt);"
+            aria-label="Base imponibile di proiezione"
+            onchange="aggiornaSimPDR()" oninput="aggiornaSimPDR()">
+          <div style="display:flex;justify-content:space-between;font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">
+            <span>80 Mld (scenario conservativo)</span><span>87,3 base 2023</span><span>110 Mld (scenario ottimistico)</span>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-top:6px;padding:8px 12px;background:var(--bg-alt);border-radius:6px;border-left:3px solid var(--blue);">
+            💡 <strong>Come scegliere la base?</strong> Usa 87,3 se stai simulando l'impatto "a parità di condizioni economiche". Aumentala se prevedi crescita del PIL campano. Riducila per uno scenario di contrazione.
+          </div>
+        </div>
+
+        <!-- Risultati PDR -->
+        <div style="background:var(--bg-alt);border:2px solid var(--border);border-radius:var(--radius);padding:24px;" aria-live="polite" aria-atomic="true">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div>
+              <div style="font-size:0.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">📊 Gettito IRAP Stimato</div>
+              <div style="font-size:2.5rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums;" id="pdr-gettito">4,12 Mld €</div>
+              <div style="font-size:0.8125rem;color:var(--text-muted);">con l'ipotesi selezionata</div>
+            </div>
+            <div>
+              <div style="font-size:0.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">📉 Variazione vs 2023</div>
+              <div style="font-size:2.5rem;font-weight:700;font-variant-numeric:tabular-nums;" id="pdr-delta">0 M€</div>
+              <div style="font-size:0.8125rem;color:var(--text-muted);">rispetto al valore osservato</div>
+            </div>
+          </div>
+
+          <!-- Interpretazione dinamica PDR -->
+          <div class="dyn-interpretation" id="pdr-interpret" aria-live="polite">
+            Con l'Ipotesi I il gettito rimane invariato. Seleziona un'altra ipotesi per vedere l'impatto.
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:0.875rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">📏 % del gettito 2023 mantenuto</div>
+            <div style="background:var(--border);border-radius:4px;height:24px;overflow:hidden;">
+              <div id="pdr-bar" style="height:100%;background:var(--blue);width:100%;transition:width 0.4s ease,background 0.4s;border-radius:4px;"></div>
+            </div>
+            <div style="font-size:0.875rem;color:var(--text-muted);margin-top:6px;" id="pdr-pct-label">100% del gettito 2023 mantenuto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline + confronto -->
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:20px;">Timeline Procedura di Uscita</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot" style="background:#1755A8;"></div>
+              <div class="tl-date">Febbraio 2024</div>
+              <div class="tl-text"><strong>Regione Campania</strong> presenta formale richiesta di uscita dal Piano di Rientro.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:#C05E0A;"></div>
+              <div class="tl-date">4 Agosto 2025</div>
+              <div class="tl-text"><strong>Ministero della Salute</strong> nega l'uscita: criticità su screening oncologici e rete residenziale anziani.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:var(--green-mid);"></div>
+              <div class="tl-date">14 Novembre 2025</div>
+              <div class="tl-text"><strong>TAR Campania</strong> accoglie il ricorso e diffida il Ministero a procedere all'uscita.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:var(--red);"></div>
+              <div class="tl-date">Febbraio 2026</div>
+              <div class="tl-text"><strong>Ministero annuncia appello</strong> al Consiglio di Stato. <span style="background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:12px;font-size:0.8125rem;font-weight:700;">Esito non noto</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Composizione Aliquota Vigente (4,97%)</div>
+          <div style="overflow-x:auto;margin-top:12px;">
+            <table class="data-table" aria-label="Composizione aliquota IRAP ordinaria Campania">
+              <thead><tr><th>Componente</th><th>Aliquota</th><th>Base normativa</th></tr></thead>
+              <tbody>
+                <tr><td>Aliquota base nazionale</td><td>3,90%</td><td>Art. 16 c.1 D.Lgs. 446/97</td></tr>
+                <tr><td>di cui: maggiorazione autom. deficit sanit.</td><td>+0,15 pp</td><td>Art. 2 c.86 L. 191/2009</td></tr>
+                <tr><td>Maggiorazione regionale deliberata</td><td>+0,92 pp</td><td>L.R. Campania 4/2014</td></tr>
+                <tr class="row-hl"><td><strong>Totale ordinaria</strong></td><td><strong>4,97%</strong></td><td>Elenchi MEF (agg. nov. 2025)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert warn" style="margin-top:12px;">
+            <div class="alert-title">Scenario D — Shock di Policy</div>
+            <div class="alert-body">L'eventuale uscita rientra nello Scenario D. Indicatori da sorvegliare: aliquota effettiva (variazione discontinua), elasticità imposta/base (Δ temporaneo da 1), imposta netta in valore assoluto.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     §8 — CONCLUSIONI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section id="conclusioni" aria-labelledby="h-concl" style="background:var(--bg-alt);">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Capitolo 9 · Sintesi direzionale</p>
+      <h2 class="section-title" id="h-concl">Messaggi chiave per la Direzione</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px;" aria-hidden="true">📈</div>
+        <div class="card-title">Crescita robusta, strutturale</div>
+        <p style="font-size:0.9375rem;color:var(--text-secondary);line-height:1.65;">Il gettito IRAP è cresciuto del 73,8% in quattro anni con CAGR del 20,2%. L'elasticità stabile attorno a 1 conferma che la crescita è trainata dall'espansione reale della base economica, non da distorsioni normative.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px;" aria-hidden="true">⚠️</div>
+        <div class="card-title">Anomalia K da monitorare</div>
+        <p style="font-size:0.9375rem;color:var(--text-secondary);line-height:1.65;">Il settore K (Finanza) spiega il 102% del salto 2022→2023 del VP negativo. L'ISP al 9,08% è in zona attenzione. Nel 2024 occorre verificare se il fenomeno rientra (Scenario B) o si diffonde (Scenario C).</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px;" aria-hidden="true">🎯</div>
+        <div class="card-title">Aliquota ≠ gettito</div>
+        <p style="font-size:0.9375rem;color:var(--text-secondary);line-height:1.65;">La Campania applica l'aliquota massima RSO (4,97%) ma è all'11° posto per gettito pro capite. Un +10% di base vale ~0,41 Mld €; abbassare l'aliquota di 1 pp comporta un recupero potenziale di base imponibile. La leva giusta è la base.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <div>
+      <strong style="color:#fff;">Regione Campania — Direzione Generale Risorse Finanziarie</strong><br>
+      Analisi IRAP anni d'imposta 2020–2023 · Dashboard interattiva · Febbraio 2026<br>
+      Dati: Agenzia delle Entrate (CENT/IRAP REGIONE) · MEF Analisi Statistiche Dichiarazioni 2023 · ISTAT
+    </div>
+    <div style="text-align:right;">
+      Uso interno riservato alla Direzione<br>
+      Stime ceteris paribus senza effetti comportamentali<br>
+      Dashboard accessibile AGID/WCAG 2.1 AA
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── Chart.js defaults ─────────────────────
+Chart.defaults.color = '#374151';
+Chart.defaults.font.family = "'Segoe UI', system-ui, Arial, sans-serif";
+Chart.defaults.font.size   = 13;
+
+const YEARS = ['2020','2021','2022','2023'];
+
+function axOpts(extra={}) {
+  return {
+    border: { display: false },
+    grid:   { color: 'rgba(0,0,0,0.06)' },
+    ticks:  { padding: 8, font: { size: 12 } },
+    ...extra
+  };
+}
+
+// ─── §1 Base + Imposta ────────────────────
+new Chart('cBase', {
+  type: 'bar',
+  data: {
+    labels: YEARS,
+    datasets: [
+      { label: 'Base Imponibile (Mld €)', data: [49.8, 62.4, 70.0, 87.3],
+        backgroundColor: 'rgba(0,59,142,0.75)', borderRadius: 4, yAxisID: 'y' },
+      { label: 'Imposta Netta (Mld €)', data: [2.37, 2.95, 3.28, 4.12],
+        type: 'line', borderColor: '#9A6B00', backgroundColor: 'rgba(154,107,0,0.1)',
+        borderWidth: 3, pointRadius: 6, pointBackgroundColor: '#9A6B00', tension: 0.3,
+        fill: true, yAxisID: 'y2' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { usePointStyle: true, padding: 14, font: { size: 12 } } } },
+    scales: {
+      y: { ...axOpts(), title: { display: true, text: 'Base (Mld €)', font: { size: 11 } } },
+      y2: { position: 'right', ...axOpts(), grid: { display: false },
+            title: { display: true, text: 'Imposta (Mld €)', font: { size: 11 } } }
+    }
+  }
+});
+
+// ─── §1 VP− stacked ──────────────────────
+new Chart('cVPneg', {
+  type: 'bar',
+  data: {
+    labels: YEARS,
+    datasets: [
+      { label: 'Settore K (Fin.&Ass.)', data: [0.308, 0.175, 0.046, 6.430],
+        backgroundColor: 'rgba(155,28,28,0.8)', borderRadius: 2 },
+      { label: 'Altri settori', data: [4.002, 1.895, 1.804, 1.630],
+        backgroundColor: 'rgba(185,92,11,0.65)', borderRadius: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { usePointStyle: true, padding: 14, font: { size: 12 } } } },
+    scales: {
+      x: { stacked: true, ...axOpts() },
+      y: { stacked: true, ...axOpts(), title: { display: true, text: '|VP−| (Mld €)', font: { size: 11 } } }
+    }
+  }
+});
+
+// ─── §1 Variazioni ───────────────────────
+new Chart('cVar', {
+  type: 'bar',
+  data: {
+    labels: ['2020→2021','2021→2022','2022→2023'],
+    datasets: [
+      { label: 'Δ Imposta netta (%)', data: [24.6, 11.1, 25.6],
+        backgroundColor: 'rgba(0,59,142,0.75)', borderRadius: 4 },
+      { label: 'Δ Base imponibile (%)', data: [25.3, 12.2, 24.8],
+        backgroundColor: 'rgba(154,107,0,0.7)', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { usePointStyle: true, padding: 14, font: { size: 12 } } } },
+    scales: { x: axOpts(), y: { ...axOpts(), title: { display: true, text: '%', font: { size: 11 } } } }
+  }
+});
+
+// ─── §1 Aliquota eff. & elasticità ───────
+new Chart('cAliq', {
+  type: 'line',
+  data: {
+    labels: YEARS,
+    datasets: [
+      { label: 'Aliquota effettiva (%)', data: [4.76, 4.73, 4.68, 4.71],
+        borderColor: '#003B8E', backgroundColor: 'rgba(0,59,142,0.07)',
+        borderWidth: 3, pointRadius: 6, pointBackgroundColor: '#003B8E', tension: 0.3, fill: true, yAxisID: 'y' },
+      { label: 'Elasticità imp./base', data: [null, 0.97, 0.91, 1.03],
+        borderColor: '#145C36', backgroundColor: 'transparent',
+        borderWidth: 2.5, pointRadius: 6, pointBackgroundColor: '#145C36', tension: 0.3,
+        borderDash: [5, 4], yAxisID: 'y2' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { usePointStyle: true, padding: 14, font: { size: 12 } } } },
+    scales: {
+      y: { ...axOpts(), min: 4.60, max: 4.85, title: { display: true, text: 'Aliquota eff. (%)', font: { size: 11 } } },
+      y2: { position: 'right', ...axOpts(), grid: { display: false }, min: 0.75, max: 1.15,
+             title: { display: true, text: 'Elasticità', font: { size: 11 } } }
+    }
+  }
+});
+
+// ─── §2 Benchmark scatter ────────────────
+// Tutti i dati reali da file allegato aliquote_fiscali_2025_escluse_PA_v10.html
+// Gettito IRAP 2022 escluse PA · ISTAT pop. 31/12/2022
+const bmData = [
+  { x: 3.90, y: 539, label: 'Lombardia' },
+  { x: 4.82, y: 480, label: 'Lazio' },
+  { x: 4.08, y: 321, label: 'Veneto' },
+  { x: 3.90, y: 331, label: 'Emilia-R.' },
+  { x: 3.90, y: 251, label: 'Piemonte' },
+  { x: 3.90, y: 291, label: 'Toscana' },
+  { x: 4.73, y: 232, label: 'Marche' },
+  { x: 3.90, y: 197, label: 'Liguria' },
+  { x: 4.82, y: 172, label: 'Abruzzo' },
+  { x: 3.90, y: 173, label: 'Umbria' },
+  { x: 4.97, y: 144, label: 'Campania', hl: true },
+  { x: 4.82, y: 108, label: 'Molise' },
+  { x: 4.82, y: 117, label: 'Puglia' },
+  { x: 3.90, y:  98, label: 'Basilicata' },
+  { x: 4.82, y:  72, label: 'Calabria' },
+];
+
+const labelPlugin = {
+  id: 'scatterLabels',
+  afterDatasetsDraw(chart) {
+    const ctx = chart.ctx;
+    chart.getDatasetMeta(0).data.forEach((pt, i) => {
+      const d = bmData[i];
+      ctx.save();
+      ctx.font = (d.hl ? 'bold ' : '') + '12px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = d.hl ? '#003B8E' : '#4B5E78';
+      ctx.fillText(d.label, pt.x + 10, pt.y + 4);
+      ctx.restore();
+    });
+  }
+};
+
+new Chart('cBench', {
+  type: 'scatter',
+  plugins: [labelPlugin],
+  data: {
+    datasets: [{
+      label: 'Regioni RSO',
+      data: bmData.map(d => ({ x: d.x, y: d.y })),
+      backgroundColor: bmData.map(d => d.hl ? '#003B8E' : 'rgba(0,59,142,0.35)'),
+      borderColor:     bmData.map(d => d.hl ? '#003B8E' : '#003B8E'),
+      pointRadius:     bmData.map(d => d.hl ? 12 : 7),
+      pointHoverRadius: 12,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const d = bmData[ctx.dataIndex];
+            return `${d.label}: aliq. ${d.x}% · ${d.y} €/ab`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { ...axOpts(), min: 3.75, max: 5.1, title: { display: true, text: 'Aliquota ordinaria (%)', font: { size: 12 } } },
+      y: { ...axOpts(), min: 0,    max: 580,  title: { display: true, text: 'Gettito pro capite (€/ab)', font: { size: 12 } } }
+    }
+  }
+});
+
+// ─── §3 ATECO bar ────────────────────────
+new Chart('cAteco', {
+  type: 'bar',
+  data: {
+    labels: ['K - Fin.&Ass.','C - Manifatturiero','D - Energia/Gas','G - Commercio',
+             'H - Trasporto','F - Costruzioni','J - Serv.Info','N - Noleggio','M - Prof.','I - Alloggio'],
+    datasets: [{ label: 'Imposta netta (Mld €)',
+      data: [0.922, 0.694, 0.674, 0.536, 0.300, 0.242, 0.171, 0.153, 0.103, 0.101],
+      backgroundColor: ['rgba(0,59,142,0.85)','rgba(0,59,142,0.75)','rgba(0,59,142,0.65)',
+        'rgba(0,59,142,0.55)','rgba(0,59,142,0.45)','rgba(0,59,142,0.38)','rgba(0,59,142,0.3)',
+        'rgba(0,59,142,0.25)','rgba(0,59,142,0.2)','rgba(0,59,142,0.15)'],
+      borderRadius: 3
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ...axOpts(), title: { display: true, text: 'Mld €', font: { size: 11 } } },
+      y: { ...axOpts(), ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ─── §3 Shift-share ──────────────────────
+new Chart('cShift', {
+  type: 'bar',
+  data: {
+    labels: ['C - Manifatturiero','K - Fin.&Ass.','D - Energia/Gas','G - Commercio',
+             'H - Trasporto','F - Costruzioni','I - Alloggio','J - Serv.Info'],
+    datasets: [{ label: 'Δ Imposta (Mln €)',
+      data: [368, 293, 287, 255, 179, 157, 86, -38],
+      backgroundColor: (ctx) => ctx.parsed.x >= 0 ? 'rgba(20,92,54,0.8)' : 'rgba(155,28,28,0.8)',
+      borderRadius: 3
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ...axOpts(), title: { display: true, text: 'Mln €', font: { size: 11 } } },
+      y: { ...axOpts(), ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════
+//  SIMULATORE 1 — SENSITIVITÀ
+// ═══════════════════════════════════════════
+const BASE_OBS = 87.3, IMP_OBS = 4.12;
+
+function fmtNum(n, d=2) {
+  return n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function aggiornaSimSens() {
+  const base = parseFloat(document.getElementById('sl-base').value);
+  const aliq = parseFloat(document.getElementById('sl-aliq').value);
+
+  document.getElementById('lbl-base').textContent = fmtNum(base, 1) + ' Mld €';
+  document.getElementById('lbl-aliq').textContent = fmtNum(aliq, 2) + '%';
+
+  const imp = base * aliq / 100;
+  const delta = imp - IMP_OBS;
+  const deltaM = Math.round(delta * 1000);
+
+  document.getElementById('res-imposta').textContent = fmtNum(imp, 2) + ' Mld €';
+
+  if (Math.abs(delta) < 0.005) {
+    document.getElementById('res-delta').textContent = '= Valore osservato 2023';
+    document.getElementById('res-delta').style.color = '#374151';
+  } else if (delta > 0) {
+    document.getElementById('res-delta').textContent = '+' + deltaM + ' M€ rispetto al 2023';
+    document.getElementById('res-delta').style.color = '#145C36';
+  } else {
+    document.getElementById('res-delta').textContent = deltaM + ' M€ rispetto al 2023';
+    document.getElementById('res-delta').style.color = '#9B1C1C';
+  }
+
+  // INTERPRETAZIONE DINAMICA
+  const interpEl = document.getElementById('sens-interpret');
+  if (interpEl) {
+    const baseObs = 87.3, aliqObs = 4.71;
+    const baseDelta = ((base - baseObs) / baseObs * 100).toFixed(1);
+    const aliqDelta = (aliq - aliqObs).toFixed(2);
+    let msg = '';
+
+    if (Math.abs(delta) < 0.005) {
+      msg = 'Stai guardando il <strong>punto di partenza 2023</strong>. Base: 87,3 Mld €, aliquota effettiva: 4,71%. Gettito: 4,12 Mld €.';
+    } else if (base > baseObs && Math.abs(aliqDelta) < 0.02) {
+      msg = `Base imponibile aumentata del <strong>+${baseDelta}%</strong> rispetto al 2023 (scenario di crescita economica), aliquota invariata. Il gettito aggiuntivo stimato è <strong>+${deltaM} M€</strong>. Questo equivale a circa ${Math.round(deltaM/10)} interventi di manutenzione stradale regionale.`;
+    } else if (base < baseObs && Math.abs(aliqDelta) < 0.02) {
+      msg = `Base imponibile ridotta del <strong>${baseDelta}%</strong> rispetto al 2023 (scenario di contrazione). Il gettito scenderebbe di <strong>${Math.abs(deltaM)} M€</strong>. Occorre pianificare la copertura di questo minore introito.`;
+    } else if (aliq < aliqObs - 0.02 && Math.abs(parseFloat(baseDelta)) < 3) {
+      msg = `Aliquota effettiva ridotta di <strong>${Math.abs(aliqDelta)} pp</strong> (es. uscita Piano di Rientro), base invariata. Perdita di gettito stimata: <strong>${Math.abs(deltaM)} M€/anno</strong>. ${Math.abs(aliqDelta) > 0.5 ? 'Una riduzione di questa entità richiede copertura finanziaria significativa.' : 'Impatto contenuto, potenzialmente compensabile con crescita della base.'}`;
+    } else {
+      msg = `Con base <strong>${fmtNum(base,1)} Mld €</strong> (${parseFloat(baseDelta) >= 0 ? '+' : ''}${baseDelta}%) e aliquota <strong>${fmtNum(aliq,2)}%</strong>, il gettito stimato è <strong>${fmtNum(imp,2)} Mld €</strong> — variazione di <strong>${deltaM >= 0 ? '+' : ''}${deltaM} M€</strong> vs 2023.`;
+    }
+    interpEl.innerHTML = msg;
+  }
+
+  // Bar (max 6 Mld)
+  const pct = Math.min(Math.max(imp / 6, 0), 1) * 100;
+  const barFill = document.getElementById('bar-fill');
+  barFill.style.width = pct + '%';
+  document.getElementById('bar-label').textContent = fmtNum(imp,2) + ' Mld €';
+  barFill.style.background = imp > IMP_OBS
+    ? 'linear-gradient(to right, #1D7A49, #2ECC71)'
+    : imp < IMP_OBS - 0.05
+      ? 'linear-gradient(to right, #9B1C1C, #E74C3C)'
+      : 'linear-gradient(to right, #9A6B00, #F0A500)';
+
+  document.getElementById('bar-aria').setAttribute('aria-valuenow', Math.round(pct));
+}
+
+document.getElementById('sl-base').addEventListener('input', aggiornaSimSens);
+document.getElementById('sl-aliq').addEventListener('input', aggiornaSimSens);
+aggiornaSimSens();
+
+// ─── Heatmap ─────────────────────────────
+function buildHeatmap() {
+  const bases   = [60, 65, 70, 75, 80, 85, 87.3, 90, 95, 100, 105, 110];
+  const aliquote = [3.90, 4.08, 4.20, 4.35, 4.50, 4.68, 4.71, 4.82, 4.97]; // max 4.97
+
+  const vals = aliquote.map(a => bases.map(b => b * a / 100));
+  const flat = vals.flat();
+  const vmin = Math.min(...flat), vmax = Math.max(...flat);
+
+  function cellColor(v) {
+    const t = (v - vmin) / (vmax - vmin);
+    // white→yellow→blue
+    if (t < 0.5) {
+      const s = t * 2;
+      const r = Math.round(255 - s * (255 - 254));
+      const g = Math.round(255 - s * (255 - 215));
+      const b = Math.round(255 - s * 200);
+      return `rgb(${r},${g},${b})`;
+    } else {
+      const s = (t - 0.5) * 2;
+      const r = Math.round(254 - s * (254 - 29));
+      const g = Math.round(215 - s * (215 - 78));
+      const b = Math.round(55 + s * (200 - 55));
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+
+  function textColor(v) {
+    const t = (v - vmin) / (vmax - vmin);
+    return t > 0.6 ? '#fff' : '#0E1E35';
+  }
+
+  let html = '<table class="hm-table" role="table" aria-label="Matrice sensitività imposta netta">';
+  html += '<thead><tr><th scope="col" style="text-align:right;">Aliquota eff. ↓ / Base →</th>';
+  bases.forEach(b => {
+    const isObs = Math.abs(b - 87.3) < 0.1;
+    html += `<th scope="col" style="${isObs ? 'color:var(--gold);' : ''}">${isObs ? '87,3*' : b}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  aliquote.forEach((a, i) => {
+    const isObsA = Math.abs(a - 4.71) < 0.005;
+    const isMaxA = Math.abs(a - 4.97) < 0.005;
+    const isMinA = Math.abs(a - 3.90) < 0.005;
+    let labelStyle = '';
+    if (isObsA) labelStyle = 'color:var(--gold);font-weight:700;';
+    if (isMaxA) labelStyle = 'color:var(--red);font-weight:700;';
+    if (isMinA) labelStyle = 'color:var(--green);font-weight:700;';
+
+    html += `<tr><td class="hm-row-label" style="${labelStyle}" scope="row">${fmtNum(a,2)}%${isObsA?' ★':isMaxA?' ▲':isMinA?' ▼':''}</td>`;
+    bases.forEach((b, j) => {
+      const v = vals[i][j];
+      const isObs = Math.abs(b - 87.3) < 0.1 && Math.abs(a - 4.71) < 0.005;
+      const bg = cellColor(v);
+      const tc = textColor(v);
+      html += `<td class="hm-cell${isObs ? ' hm-observed' : ''}"
+        style="background:${bg};color:${tc};"
+        title="Base ${b} Mld · Aliq. ${fmtNum(a,2)}% → ${fmtNum(v,2)} Mld €"
+        aria-label="${fmtNum(v,2)} Mld euro con base ${b} miliardi e aliquota ${fmtNum(a,2)} percento">
+        ${fmtNum(v,2)}</td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  html += '<p style="font-size:0.8125rem;color:var(--text-muted);margin-top:8px;">★ = aliquota effettiva osservata 2023 · ▲ = aliquota nominale max vigente (4,97%) · ▼ = aliquota base nazionale (3,90%) · * = base 2023</p>';
+
+  document.getElementById('heatmapWrap').innerHTML = html;
+}
+buildHeatmap();
+
+
+// ═══════════════════════════════════════════
+//  SIMULATORE 2 — CLASSIFICATORE SCENARI
+// ═══════════════════════════════════════════
+function classificaScenario() {
+  const dBase = parseFloat(document.getElementById('f-dbase').value) || 0;
+  const dImp  = parseFloat(document.getElementById('f-dimp').value)  || 0;
+  const dAliq = parseFloat(document.getElementById('f-daliq').value) || 0;
+  const isp   = parseFloat(document.getElementById('f-isp').value)   || 0;
+  const conc  = parseFloat(document.getElementById('f-conc').value)  || 0;
+  const vpnDelta = parseFloat(document.getElementById('f-vpn').value) || 0;
+
+  const el = (Math.abs(dBase) > 0.1) ? (dImp / dBase) : null;
+
+  // Score per scenario
+  let scoreA = 0, scoreB = 0, scoreC = 0, scoreD = 0;
+
+  // Scenario A: crescita normale, aliquota stabile
+  if (dBase > 2  && dBase < 10)  scoreA += 3;
+  if (dImp  > 2  && dImp  < 10)  scoreA += 3;
+  if (Math.abs(dAliq) < 0.05)    scoreA += 2;
+  if (isp < 5)                   scoreA += 2;
+  if (vpnDelta <= 0)              scoreA += 1;
+
+  // Scenario B: rientro VP−, concentrato
+  if (isp > 5 && isp < 10)       scoreB += 3;
+  if (conc > 60)                  scoreB += 3;
+  if (conc > 75)                  scoreB += 2;
+  if (Math.abs(dAliq) < 0.10)    scoreB += 1;
+
+  // Scenario C: stress diffuso
+  if (dBase < -3)                 scoreC += 4;
+  if (vpnDelta > 2)               scoreC += 3;
+  if (conc < 40 && isp > 5)       scoreC += 2;  // diffuso
+  if (dImp < -3)                  scoreC += 3;
+
+  // Scenario D: shock policy
+  if (Math.abs(dAliq) > 0.10)    scoreD += 4;
+  if (Math.abs(dAliq) > 0.20)    scoreD += 3;
+  if (el !== null && (el < 0.80 || el > 1.20)) scoreD += 2;
+
+  const scores = { A: scoreA, B: scoreB, C: scoreC, D: scoreD };
+  const dominant = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+
+  const cfg = {
+    A: {
+      cls: 'sc-a', icon: '🟢', name: 'Scenario A — Continuità (ciclo ordinario)',
+      driver: 'Espansione/contrazione della base in linea con il ciclo economico.',
+      actions: '<strong>Azioni raccomandate:</strong> Aggiornare il CAGR di riferimento. Verificare la coerenza con il PIL regionale. Monitoraggio ordinario trimestrale.'
+    },
+    B: {
+      cls: 'sc-b', icon: '🔵', name: 'Scenario B — Normalizzazione |VP−|',
+      driver: 'Riduzione/presenza di componenti negative anomale, concentrate in 1–2 settori.',
+      actions: '<strong>Azioni raccomandate:</strong> Decomposizione settoriale del Δ|VP−|. Verificare natura del rientro (strutturale vs contabile). Analisi bilanci settore K.'
+    },
+    C: {
+      cls: 'sc-c', icon: '🟡', name: 'Scenario C — Stress (perdite diffuse)',
+      driver: 'Peggioramento ciclico e/o diffusione delle componenti negative a più settori.',
+      actions: '<strong>Azioni raccomandate:</strong> Alert sulla tenuta del gettito. Analisi dei settori a rischio. Stima impatto su entrate regionali. Valutazione politiche di sostegno.'
+    },
+    D: {
+      cls: 'sc-d', icon: '🔴', name: 'Scenario D — Shock di Policy (meccanismi fiscali)',
+      driver: 'Variazione dell\'aliquota effettiva per modifiche normative (aliquote, deduzioni, crediti, agevolazioni).',
+      actions: '<strong>Azioni raccomandate:</strong> Identificare la fonte normativa. Quantificare l\'impatto per tipologia. Riconciliazione con delibere regionali. Vedi par. 8.5 (Piano di Rientro).'
+    }
+  };
+
+  const s = cfg[dominant];
+  const el2 = document.getElementById('scenario-result');
+  el2.className = 'scenario-badge visible ' + s.cls;
+  el2.innerHTML = `
+    <span class="sc-icon" aria-hidden="true">${s.icon}</span>
+    <div class="sc-name">${s.name}</div>
+    <div class="sc-driver">${s.driver}</div>
+    <div class="sc-actions">${s.actions}</div>
+    ${el !== null ? `<div style="margin-top:12px;font-size:0.875rem;color:var(--text-muted);">Elasticità calcolata: <strong>${fmtNum(el,2)}</strong></div>` : ''}
+    <div style="margin-top:10px;font-size:0.8125rem;color:var(--text-muted);">Punteggi: A=${scoreA} B=${scoreB} C=${scoreC} D=${scoreD}</div>
+  `;
+}
+
+
+// ═══════════════════════════════════════════
+//  SIMULATORE 3 — EARLY WARNING
+// ═══════════════════════════════════════════
+// Configurazione indicatori
+const ewCfg = [
+  // id, valoreBaseline, logica: (val, prev) => stato
+  { id: 'aliq',  prev: 4.68, fn: v => { const d = Math.abs(v - 4.68); if (d > 0.20) return 'alarm'; if (d > 0.10) return 'warn'; return 'ok'; } },
+  { id: 'isp',   fn: v => v > 10 ? 'alarm' : v > 5 ? 'warn' : 'ok' },
+  { id: 'conc',  fn: v => v > 75 ? 'alarm' : v > 60 ? 'warn' : 'ok' },
+  { id: 'vpn',   prev: 20.0, fn: v => { const d = v - 20.0; if (d > 3) return 'alarm'; if (d > 1) return 'warn'; return 'ok'; } },
+  { id: 'elast', fn: v => (v < 0.60 || v > 1.50) ? 'alarm' : (v < 0.80 || v > 1.20) ? 'warn' : 'ok' },
+  { id: 'icd',   fn: v => v > 4 ? 'alarm' : v > 2 ? 'warn' : 'ok' },
+];
+
+const ewLabels = { ok: { txt: '✅ Normale', cls: 'light-ok' }, warn: { txt: '⚠ Attenzione', cls: 'light-warn' }, alarm: { txt: '🚨 Allarme', cls: 'light-alarm' }, na: { txt: '— N/D', cls: 'light-na' } };
+
+function aggiornaEW() {
+  let cOk=0, cWarn=0, cAlarm=0;
+  ewCfg.forEach(cfg => {
+    const inp = document.getElementById('ew-' + cfg.id);
+    const lgt = document.getElementById('lew-' + cfg.id);
+    if (!inp || !lgt) return;
+    const v = parseFloat(inp.value);
+    if (isNaN(v)) { lgt.className = 'ew-light light-na'; lgt.innerHTML = '<div class="traffic-dot"></div><span>—</span>'; return; }
+    const stato = cfg.fn(v);
+    const lbl = ewLabels[stato];
+    lgt.className = 'ew-light ' + lbl.cls;
+    lgt.innerHTML = '<div class="traffic-dot"></div><span>' + lbl.txt + '</span>';
+    if (stato==='ok') cOk++; else if (stato==='warn') cWarn++; else cAlarm++;
+  });
+  document.getElementById('cnt-ok').textContent    = cOk;
+  document.getElementById('cnt-warn').textContent  = cWarn;
+  document.getElementById('cnt-alarm').textContent = cAlarm;
+
+  // INTERPRETAZIONE GLOBALE
+  const gi = document.getElementById('ew-global-interpret');
+  if (gi) {
+    let msg = '<div class="interpret-box-title">📊 Lettura complessiva del semaforo</div>';
+    if (cAlarm >= 3) {
+      msg += '🔴 <strong>Situazione critica:</strong> 3 o più indicatori in allarme. È necessaria una convocazione urgente del gruppo di monitoraggio IRAP. Stimare l\'impatto sul bilancio regionale e predisporre nota alla Direzione Generale.';
+    } else if (cAlarm === 2) {
+      msg += '🔴 <strong>Situazione seria:</strong> 2 indicatori in allarme. Attivare il protocollo di approfondimento. Classificare nel Classificatore Scenari (probabile Scenario C o D). Verificare le cause settoriali.';
+    } else if (cAlarm === 1 && cWarn >= 2) {
+      msg += '🟡 <strong>Situazione di attenzione elevata</strong> (1 allarme + 2 attenzioni — come nel 2023): anomalia localizzata ma significativa. Probabile Scenario B. Analizzare il settore che genera le perdite e verificare se è strutturale o transitorio.';
+    } else if (cAlarm === 1) {
+      msg += '🟡 <strong>1 indicatore in allarme:</strong> situazione da monitorare da vicino. Identificare il settore o la causa specifica. Confrontare con l\'anno precedente per capire se è un trend o un evento isolato.';
+    } else if (cWarn >= 2) {
+      msg += '🟡 <strong>2 o più indicatori in attenzione:</strong> nessun allarme immediato, ma segnali di possibile evoluzione. Aumentare la frequenza del monitoraggio (mensile invece di trimestrale).';
+    } else if (cWarn === 1) {
+      msg += '🟡 <strong>1 indicatore in attenzione:</strong> situazione sostanzialmente normale con un segnale da tenere d\'occhio. Monitoraggio trimestrale standard, con verifica del singolo indicatore al prossimo aggiornamento.';
+    } else if (cOk >= 5) {
+      msg += '🟢 <strong>Tutti gli indicatori nella norma:</strong> anno ordinario, nessuna criticità rilevata. Procedere con il monitoraggio trimestrale standard. Probabile Scenario A (Continuità).';
+    } else {
+      msg += 'Completa i valori per ricevere la lettura complessiva.';
+    }
+    gi.innerHTML = msg;
+  }
+}
+
+// Aggiorna su qualsiasi cambio input
+document.querySelectorAll('#sim-ew input[type="number"]').forEach(inp => {
+  inp.addEventListener('input', aggiornaEW);
+});
+aggiornaEW(); // Init con valori di default 2023
+
+
+// ═══════════════════════════════════════════
+//  SIMULATORE 4 — PIANO DI RIENTRO
+// ═══════════════════════════════════════════
+function aggiornaSimPDR() {
+  const baseEl = document.getElementById('sl-pdr-base');
+  const base = parseFloat(baseEl.value);
+  document.getElementById('lbl-pdr-base').textContent = fmtNum(base, 1) + ' Mld €';
+
+  const radios = document.querySelectorAll('input[name="pdr"]');
+  let aliqNom = 4.97;
+  radios.forEach(r => { if (r.checked) aliqNom = parseFloat(r.value); });
+
+  // Fattore di trasmissione: αeff/αnom = 0.948 (da doc)
+  const FACTOR = 0.948;
+  const aliqNom2023 = 4.97;
+  const aliqEff2023 = 4.71;
+
+  // Calcola aliquota effettiva stimata
+  const aliqEffSt = aliqEff2023 + (aliqNom - aliqNom2023) * FACTOR;
+  const gettitoSt = base * aliqEffSt / 100;
+  const deltaM = Math.round((gettitoSt - IMP_OBS) * 1000);
+
+  document.getElementById('pdr-gettito').textContent = fmtNum(gettitoSt, 2) + ' Mld €';
+
+  const deltaEl = document.getElementById('pdr-delta');
+  if (deltaM === 0) {
+    deltaEl.textContent = '0 M€';
+    deltaEl.style.color = 'var(--text-primary)';
+  } else if (deltaM > 0) {
+    deltaEl.textContent = '+' + deltaM.toLocaleString('it-IT') + ' M€';
+    deltaEl.style.color = 'var(--green)';
+  } else {
+    deltaEl.textContent = deltaM.toLocaleString('it-IT') + ' M€';
+    deltaEl.style.color = 'var(--red)';
+  }
+
+  const pct = Math.min(Math.max(gettitoSt / IMP_OBS, 0), 1.3);
+  const pctPct = Math.min(pct * 100, 100);
+  document.getElementById('pdr-bar').style.width = pctPct + '%';
+  document.getElementById('pdr-bar').style.background = pct >= 1 ? '#003B8E' : (pct > 0.85 ? '#C05E0A' : '#9B1C1C');
+  document.getElementById('pdr-pct-label').textContent = fmtNum(pct * 100, 1) + '% del gettito 2023 mantenuto';
+
+  const noteTexts = {
+    4.97: 'Nessuna variazione rispetto al 2023. L\'uscita dal Piano libera i vincoli sulla programmazione sanitaria senza impatto sul gettito.',
+    4.82: 'Rimozione della sola maggiorazione automatica deficit sanitario (art. 2, c.86 L.191/2009). Allineamento ad Abruzzo, Calabria, Lazio, Puglia. Stima indicativa, senza effetti comportamentali.',
+    3.90: 'Rientro integrale all\'aliquota base nazionale. Allineamento a Lombardia, Emilia-Romagna, Piemonte. Richiede copertura finanziaria significativa (~23% del gettito 2023).',
+  };
+
+  // Interpretazione dinamica PDR
+  const pdrInterp = document.getElementById('pdr-interpret');
+  if (pdrInterp) {
+    let msg = '';
+    if (aliqNom === 4.97) {
+      msg = '✅ <strong>Ipotesi I — Nessun impatto sul gettito.</strong> La situazione resta invariata rispetto al 2023. L\'uscita dal Piano di Rientro, se avvenisse senza riduzione dell\'aliquota, libererebbe la flessibilità programmatica senza perdite di entrate.';
+    } else if (aliqNom === 4.82) {
+      msg = `⚠️ <strong>Ipotesi II — Perdita stimata di ${Math.abs(deltaM).toLocaleString('it-IT')} M€/anno</strong> con base ${fmtNum(base,1)} Mld €. Questa riduzione (−0,15 pp) è la conseguenza automatica della legge: non è una scelta, ma un effetto di diritto dell'uscita dal Piano. La Regione dovrebbe pianificare la copertura di questa minore entrata.`;
+    } else if (aliqNom === 3.90) {
+      msg = `🔴 <strong>Ipotesi III — Perdita stimata di ${Math.abs(deltaM).toLocaleString('it-IT')} M€/anno</strong> con base ${fmtNum(base,1)} Mld €. Un'aliquota al 3,90% allineerebbe la Campania alle regioni più competitive ma comporterebbe una perdita pari al ${fmtNum((1-pct)*100,1)}% del gettito attuale. Questa ipotesi richiederebbe una decisione politica esplicita e un piano di copertura del disavanzo.`;
+    }
+    pdrInterp.innerHTML = msg;
+  }
+}
+
+document.getElementById('sl-pdr-base').addEventListener('input', aggiornaSimPDR);
+document.querySelectorAll('input[name="pdr"]').forEach(r => r.addEventListener('change', aggiornaSimPDR));
+aggiornaSimPDR();
+
+
+// ─── Nav active ──────────────────────────
+const secs = document.querySelectorAll('section[id]');
+const navAs = document.querySelectorAll('nav a');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navAs.forEach(a => a.classList.remove('active'));
+      const tgt = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (tgt) tgt.classList.add('active');
+    }
+  });
+}, { threshold: 0.25 });
+secs.forEach(s => obs.observe(s));
+
+</script>
+</body>
+</html>
